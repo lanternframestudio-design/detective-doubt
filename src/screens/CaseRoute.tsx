@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { bandOf, type LoadedBand } from '../content';
+import { tutorialCase } from '../content/tutorial';
 import { dailyCase } from '../engine/daily';
 import type { Band, CaseDef, Claim } from '../engine/types';
 import { useProgress } from '../store/progress';
@@ -9,12 +10,8 @@ import CaseGame, { type Mode } from './case/CaseGame';
 import { decodeClaim } from './customLink';
 import { today, useBand } from './useBand';
 
-/** The guided first case. An easy liar for each grade, with Hoot talking you through it. */
-const FIRST: Record<Band, string> = { g34: 'g34-05', g56: 'g56-07', g78: 'g78-05', g910: 'g910-06' };
-const tutorial = (band: Band): CaseDef => ({ id: `${band}-tutorial`, band, n: 3, title: 'Your First Case', place: 'Detective HQ', scene: 'workshop', story: ['Certainty Fog has reached the town! Everybody sounds so sure.', 'You are the new detective. Hoot will show you how to doubt.'], claims: [FIRST[band], FIRST[band] + 'a', FIRST[band] + 'b'], budget: 8, par: 5 });
-
 function pickCase(mode: Mode, band: Band, data: LoadedBand, id: string | undefined): CaseDef | undefined {
-  if (mode === 'tutorial') return tutorial(band);
+  if (mode === 'tutorial') return tutorialCase(band);
   if (mode === 'daily') return dailyCase(data.cases, today());
   return data.caseMap.get(id ?? '');
 }

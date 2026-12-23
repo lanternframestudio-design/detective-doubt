@@ -16,7 +16,7 @@ export default function Hq() {
     <Page>
       <section className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ position: 'relative', height: 190, borderBottom: '3px solid var(--line)' }}><Scene name="workshop" /><div style={{ position: 'absolute', width: 124, left: '6%', bottom: -8 }}><Hoot mood="happy" /></div></div>
-        <div style={{ padding: 16 }} className="stack"><div className="row" style={{ justifyContent: 'space-between' }}><div><h1>Detective HQ</h1><p><strong>{info.town}</strong>, {info.grade}</p></div><p style={{ textAlign: 'right' }}><strong style={{ fontSize: '1.3rem' }}>{rank.name}</strong><br />{stars} stars{rank.next ? `. ${rank.next[1]} at ${rank.next[0]}` : ''}</p></div>
+        <div style={{ padding: 16 }} className="stack"><div className="row" style={{ justifyContent: 'space-between' }}><div><h1>Detective HQ</h1><p><strong>{info.town}</strong>, {info.grade}</p></div><p><strong style={{ fontSize: '1.3rem' }}>{rank.name}</strong><br />{stars} stars{rank.next ? `. ${rank.next[1]} at ${rank.next[0]}` : ''}</p></div>
           <p>Certainty Fog is spreading. It makes people say wrong rules with total confidence. {next ? `Your next case: ${next.title}.` : data ? 'You closed every case. The fog is gone!' : ''}</p>
           <div className="row">{next && <Link className="btn go big" to={`/case/${next.id}`}>Next case</Link>}<Link className="btn big" to="/map">Town map</Link></div></div>
       </section>

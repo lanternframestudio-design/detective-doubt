@@ -14,7 +14,7 @@ export default function TownMap() {
     <Page back="/hq" title="Back to HQ">
       <h1>{BAND_INFO[band].town}</h1><p style={{ margin: '4px 0 16px' }}>Follow the road. Boss cases are red. You can always play the next three.</p>
       {!data ? <Loading what="Drawing the map" /> : (
-        <ol style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))' }}>
+        <ol className="road" style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '22px 34px', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))' }}>
           {data.cases.map((c, i) => {
             const got = save.cases[c.id], can = !!got || open > 0;
             if (!got) open--;
