@@ -5,7 +5,7 @@ One phase per section of the master prompt. A phase is ticked only after lint, t
 - [x] Phase 1: The game (scaffold, safe expressions, case state machine, case screens)
 - [x] Phase 2: Grade select, tutorial, HQ, town maps, saved progress
 - [x] Phase 3: Language (plain words, glossary, reading checks)
-- [ ] Phase 4: Experiment Kit (AreaGrid in full, all other tools)
+- [x] Phase 4: Experiment Kit (AreaGrid in full, all other tools)
 - [ ] Phase 5: Content (claims, twins, cases, validator, report)
 - [ ] Phase 6: Teacher and sharing
 - [ ] Phase 7: Look, sound, access
@@ -13,4 +13,4 @@ One phase per section of the master prompt. A phase is ticked only after lint, t
 
 ## Next steps
 
-Phase 4: AreaGrid studio in the browser (click, drag, scale), keyboard tests for tools.
+Phase 5: polish the content report, add tests for the validator itself.

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { fill, pretty } from '../../engine/expr';
 import { isRange, labelOf, scopeOf, setupText, valuesOf, type Outcome, type Params } from '../../engine/claim';
 import type { Claim, VarValue, Vars } from '../../engine/types';
@@ -8,7 +8,43 @@ import { Loading } from '../../ui/bits';
 
 export function Tool(p: ToolProps) {
   const View = TOOL_VIEWS[p.claim.tool];
-  return <Suspense fallback={p.mini ? <div style={{ height: 90 }} /> : <Loading what="Getting the tool" />}><View {...p} /></Suspense>;
+  const view = <Suspense fallback={p.mini ? <div style={{ height: 90 }} /> : <Loading what="Getting the tool" />}><View {...p} /></Suspense>;
+  return p.mini || !p.set || p.claim.tool === 'CodeStepper' ? view : <Pull p={p}>{view}</Pull>;
+}
+/** Pictures without their own handles can still be pulled: sideways for the first dial, up and down for the second. */
+function Pull({ p, children }: { p: ToolProps; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null), from = useRef<{ x: number; y: number; dir: 'x' | 'y' | null; at: number } | null>(null);
+  const [on, setOn] = useState(false);
+  const dials = Object.entries(p.claim.vars).filter(([, d]) => !('cells' in d) && typeof valuesOf(d)[0] === 'number').map(([k]) => k);
+  useEffect(() => {
+    const el = box.current!, look = () => setOn(!!el.querySelector('svg') && !el.querySelector('[role=slider], [role=application]'));
+    look();
+    const watch = new MutationObserver(look);
+    watch.observe(el, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+  const name = (k: string) => fill(labelOf(p.claim.vars[k]!), { ...p.params, ...p.vars });
+  const move = (e: PointerEvent) => {
+    const f = from.current;
+    if (!f) return;
+    const dx = e.clientX - f.x, dy = f.y - e.clientY;
+    if (!f.dir) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      f.dir = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      f.at = valuesOf(p.claim.vars[f.dir === 'x' ? dials[0]! : (dials[1] ?? dials[0])!]!).indexOf(p.vars[f.dir === 'x' ? dials[0]! : (dials[1] ?? dials[0])!]!);
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    const k = (f.dir === 'x' ? dials[0] : (dials[1] ?? dials[0]))!, vals = valuesOf(p.claim.vars[k]!), step = Math.max(8, Math.min(26, 260 / vals.length));
+    const v = vals[Math.max(0, Math.min(vals.length - 1, f.at + Math.round((f.dir === 'x' ? dx : dy) / step)))]!;
+    if (v !== p.vars[k]) p.set!(k, v);
+  };
+  const live = on && dials.length > 0;
+  return (
+    <>
+      <div ref={box} data-testid="pull" style={live ? { cursor: 'grab', touchAction: 'pan-y' } : undefined} onPointerDown={live ? (e) => { from.current = { x: e.clientX, y: e.clientY, dir: null, at: 0 }; } : undefined} onPointerMove={live ? move : undefined} onPointerUp={() => { from.current = null; }} onPointerCancel={() => { from.current = null; }}>{children}</div>
+      {live && <p className="muted" style={{ fontSize: '0.92rem' }}>Drag the picture sideways to change “{name(dials[0]!)}”.{dials[1] ? ` Drag up or down to change “${name(dials[1])}”.` : ''}</p>}
+    </>
+  );
 }
 const STAMPS: [string, string][] = [['Square', '1,1;2,1;1,2;2,2'], ['Line', '1,1;2,1;3,1;4,1;5,1'], ['L', '1,1;1,2;1,3;2,3;3,3'], ['U', '1,1;1,2;1,3;2,3;3,1;3,2;3,3'], ['Ring', '1,1;2,1;3,1;1,2;3,2;1,3;2,3;3,3'], ['Clear', '']];
 /** The dials do everything the picture does, so no drag is ever needed. */
