@@ -64,7 +64,7 @@ export function Accuse({ s, send, cast }: StepProps) {
       <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))' }}>
         {s.suspects.map((x, i) => {
           const c = canAccuse(s, i), proof = proofOn(s, i);
-          return <article key={x.claim.id} className="card stack"><div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 10, alignItems: 'center' }}><Person who={cast[i]!} mood={proof ? 'nervous' : 'sure'} /><p>“{claimText(x)}”</p></div><p>{runsOn(s, i).length} tests. {proof ? <strong>You have proof of a lie.</strong> : 'No proof of a lie.'}</p><button className="btn hot" style={{ width: '100%' }} disabled={!c.ok} onClick={() => send({ type: 'ACCUSE', suspect: i })}>{c.ok ? `Accuse ${nameOf(cast[i]!)}` : 'Test this person first'}</button></article>;
+          return <article key={x.claim.id} className="card stack"><div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 10, alignItems: 'center' }}><Person who={cast[i]!} mood={proof ? 'nervous' : 'sure'} /><p>“{claimText(x)}”</p></div><p>{runsOn(s, i).length} {runsOn(s, i).length === 1 ? 'test' : 'tests'}. {proof ? <strong>You have proof of a lie.</strong> : 'No proof of a lie.'}</p><button className="btn hot" style={{ width: '100%' }} disabled={!c.ok} onClick={() => send({ type: 'ACCUSE', suspect: i })}>{c.ok ? `Accuse ${nameOf(cast[i]!)}` : 'Test this person first'}</button></article>;
         })}
       </div>
       <div className="card row" style={{ justifyContent: 'space-between' }}><p>{clear.ok ? 'You tested everyone well. Is nobody lying?' : clear.why}</p><button className="btn cool" disabled={!clear.ok} onClick={() => send({ type: 'ALL_HONEST' })}>Everyone is honest</button></div>

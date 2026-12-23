@@ -24,7 +24,7 @@ function start(): Worker {
   w.onerror = () => stop('The sandbox stopped');
   return w;
 }
-export function inSandbox<K extends keyof Tasks>(name: K, ...args: Parameters<Tasks[K]>): Promise<ReturnType<Tasks[K]>> {
+export function inSandbox<K extends keyof Tasks>(name: K, ...args: Parameters<Tasks[K]>): Promise<Awaited<ReturnType<Tasks[K]>>> {
   worker ??= start();
   const id = next++;
   return new Promise((ok, fail) => {

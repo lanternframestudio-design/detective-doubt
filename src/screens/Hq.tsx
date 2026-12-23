@@ -22,7 +22,7 @@ export default function Hq() {
       </section>
       <div style={{ display: 'grid', gap: 18, marginTop: 20, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 235px), 1fr))' }}>
         <section className="card stack"><h2>Daily Case</h2><p>{daily ? 'You solved it today. Come back tomorrow!' : 'One new case each day. Everyone in your grade gets the same one.'}</p>{daily && <p><Stars n={daily.stars} /></p>}<Link className="btn cool" to="/daily">{daily ? 'Play it again' : 'Play today’s case'}</Link></section>
-        <section className="card stack"><h2>Liar Dex</h2><p>You caught {save.cards.length} lies{data ? ` of ${data.claims.filter((c) => c.kind === 'liar').length}` : ''}.</p><Link className="btn" to="/dex">Open the book</Link></section>
+        <section className="card stack"><h2>Liar Dex</h2><p>You caught {save.cards.length} {save.cards.length === 1 && !data ? 'lie' : 'lies'}{data ? ` of ${data.claims.filter((c) => c.kind === 'liar').length}` : ''}.</p><Link className="btn" to="/dex">Open the book</Link></section>
         <section className="card stack"><h2>Free Lab</h2><p>Play with every tool. No cases, no limits.</p><Link className="btn" to="/lab">Go to the lab</Link></section>
         <section className="card stack"><h2>Too easy? Too hard?</h2><div className="stack">{up && <button className="btn" onClick={() => p.setBand(up)}>Challenge Up: {BAND_INFO[up].grade}</button>}{down && <button className="btn" onClick={() => p.setBand(down)}>Review Down: {BAND_INFO[down].grade}</button>}</div></section>
       </div>

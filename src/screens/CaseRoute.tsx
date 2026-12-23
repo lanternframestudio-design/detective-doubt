@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { bandOf, type LoadedBand } from '../content';
 import { tutorialCase } from '../content/tutorial';
 import { dailyCase } from '../engine/daily';
-import type { Band, CaseDef, Claim } from '../engine/types';
+import type { Band, CaseDef, Claim, Liar } from '../engine/types';
 import { useProgress } from '../store/progress';
 import { Loading, Page } from '../ui/bits';
 import CaseGame, { type Mode } from './case/CaseGame';
-import { decodeClaim } from './customLink';
+import { inSandbox } from '../engine/sandbox';
 import { today, useBand } from './useBand';
 
 function pickCase(mode: Mode, band: Band, data: LoadedBand, id: string | undefined): CaseDef | undefined {
@@ -18,7 +18,14 @@ function pickCase(mode: Mode, band: Band, data: LoadedBand, id: string | undefin
 export default function CaseRoute({ mode }: { mode: Mode }) {
   const { id } = useParams(), [query] = useSearchParams(), mine = useProgress((s) => s.band);
   const [again, setAgain] = useState(0);
-  const custom = useMemo(() => (mode === 'custom' ? decodeClaim(query.get('d') ?? '') : null), [mode, query]);
+  const [found, setCustom] = useState<Liar | null | undefined>(undefined), link = mode === 'custom' ? (query.get('d') ?? '') : null, custom = link === null ? null : found;
+  useEffect(() => {
+    if (link === null) return;
+    let live = true;
+    setCustom(undefined);
+    void import('../engine/custom').then(({ decodeRaw }) => inSandbox('check', decodeRaw(link), 800)).then((x) => x.claim, () => null).then((x) => { if (live) setCustom(x); });
+    return () => { live = false; };
+  }, [link]);
   const band = mode === 'case' || mode === 'assignment' ? bandOf(id ?? '') : (custom?.band ?? mine);
   const data = useBand(band);
   const plays = useMemo(() => (band && id ? (useProgress.getState().bands[band].cases[id]?.plays ?? 0) : 0), [band, id]);
@@ -32,8 +39,9 @@ export default function CaseRoute({ mode }: { mode: Mode }) {
     const def = pickCase(mode, band, data, id);
     return def ? { def, claims: def.claims.map((c) => data.claimMap.get(c)!) } : null;
   }, [data, band, mode, custom, id]);
+  if (custom === undefined) return <Page><Loading what="Checking the claim" /></Page>;
+  if (mode === 'custom' && custom === null) return <Page><div className="card"><h1>This link is broken</h1><p>The claim in it does not pass the checks. Ask for a new link.</p></div></Page>;
   if (!band) return <Navigate to="/grade" replace />;
-  if (mode === 'custom' && !custom) return <Page><div className="card"><h1>This link is broken</h1><p>The claim in it does not pass the checks. Ask for a new link.</p></div></Page>;
   if (!data) return <Page><Loading what="Opening the case" /></Page>;
   if (!game) return <Page><div className="card"><h1>No such case</h1><Link className="btn go" to="/hq">Back to HQ</Link></div></Page>;
   const list = query.get('c') ?? '', order = list.split(',').filter(Boolean), nextAssigned = order[order.indexOf(id ?? '') + 1];

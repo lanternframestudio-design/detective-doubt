@@ -94,7 +94,7 @@ function Results({ s, def, mode, seed, record, after, onAgain }: { s: CaseState;
       <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
         <section className="card stack"><p style={{ fontSize: '2.6rem', lineHeight: 1 }}><Stars n={sc.stars} /></p>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}><li>{'✓'} Closed the case</li><li>{sc.withinPar ? '✓' : '✗'} Used {s.par} tests or fewer (you used {s.notes.length})</li><li>{sc.clean ? '✓' : '✗'} No wrong accusation or wrong answer</li></ul>
-          <p><strong>{sc.points} points.</strong> {sc.hints ? `${sc.hints} hints used.` : 'No hints used.'}</p></section>
+          <p><strong>{sc.points} points.</strong> {sc.hints ? `${sc.hints} ${sc.hints === 1 ? 'hint' : 'hints'} used.` : 'No hints used.'}</p></section>
         {liar ? <LiarCard claim={liar} big /> : <div className="card"><h3>No liar here</h3><p>You tested everyone in different ways and nothing broke. It takes skill to say “this one is true”.</p></div>}
       </div>
       <section className="card stack"><h3>Share</h3><pre style={{ fontFamily: 'inherit', whiteSpace: 'pre-wrap', margin: 0 }} data-testid="share">{share}</pre>

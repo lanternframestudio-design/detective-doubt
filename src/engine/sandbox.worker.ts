@@ -4,10 +4,10 @@ import { tasks } from './tasks';
 for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches']) {
   try { Object.defineProperty(self, name, { value: undefined, configurable: false }); } catch { /* already locked */ }
 }
-self.onmessage = (e: MessageEvent<{ id: number; name: keyof typeof tasks; args: unknown[] }>) => {
+self.onmessage = async (e: MessageEvent<{ id: number; name: keyof typeof tasks; args: unknown[] }>) => {
   const { id, name, args } = e.data;
   try {
-    const value = (tasks[name] as (...a: unknown[]) => unknown)(...args);
+    const value = await (tasks[name] as (...a: unknown[]) => unknown)(...args);
     self.postMessage({ id, value });
   } catch (err) {
     self.postMessage({ id, error: err instanceof Error ? err.message : 'The program stopped' });

@@ -10,6 +10,8 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   { files: ['src/**/*.{ts,tsx}'], plugins: { 'react-hooks': hooks }, rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' } },
   { files: ['src/**/*.tsx'], ...a11y.flatConfigs.recommended },
+  // Wide tables sit in a focusable region so they can be scrolled from the keyboard.
+  { files: ['src/**/*.tsx'], rules: { 'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'region'] }] } },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } }, rules: { 'no-eval': 'error', 'no-implied-eval': 'error', 'no-new-func': 'error', '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] } },
   { files: ['src/sw-template.js'], languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } } },
 );

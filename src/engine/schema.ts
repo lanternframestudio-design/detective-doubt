@@ -6,7 +6,7 @@ const label = z.string().min(1);
 const num = z.number().finite();
 const value = z.union([num, z.string()]);
 const varDef = z.union([
-  z.tuple([num, num, num.positive(), label]).refine((v) => v[1] > v[0], 'max must be above min'),
+  z.tuple([num, num, num.positive(), label]).refine((v) => v[1] > v[0], 'max must be above min').refine((v) => (v[1] - v[0]) / v[2] <= 5000, 'too many steps between min and max'),
   z.object({ o: z.array(value).min(2), l: label }).strict(),
   z.object({ cells: z.number().int().min(3).max(24), l: label }).strict(),
 ]);

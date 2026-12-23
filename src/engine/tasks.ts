@@ -11,6 +11,7 @@ export const tasks = {
   run: (claim: Claim, params: Params, vars: Vars): Outcome => runClaim(claim, params, vars),
   trace: (claim: Claim, params: Params, vars: Vars): ProgramResult => runProgram(fillCode(claim.code ?? '', scopeOf(claim, params, vars)), {}),
   bench: (claim: Liar, params: Params, slots: Slots | null): Lamp[] => hiddenTests(claim, params).map((vars) => ({ vars, text: setupText(claim, params, vars), pass: !!slots && fixPasses(claim, slots, params, vars) })),
+  check: async (raw: unknown, budget: number) => (await import('./custom')).checkCustom(raw, budget),
   explain: (claim: Claim, params: Params, kind: ExplainTask['kind'], seed: string, proof?: Vars): ExplainTask => explainTask(claim, params, kind, seed, proof),
 };
 export type Tasks = typeof tasks;
