@@ -1,0 +1,11 @@
+{
+  "name": "Detective Doubt",
+  "short_name": "Doubt",
+  "description": "Test confident claims. Find what breaks them. Explain why.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6e3",
+  "theme_color": "#1f2a5a",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
