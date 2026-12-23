@@ -14,7 +14,7 @@ export interface RawLiar {
 }
 const FIRST_TIPS = [
   'Start with small numbers. Then try something very different.',
-  'Look for odd ones out. Try the smallest and the biggest setup.',
+  'Look for strange ones. Try the smallest and the biggest setup.',
   'Change just one thing at a time and watch the picture.',
 ];
 export function expand(band: Band, raw: RawLiar[]): Claim[] {

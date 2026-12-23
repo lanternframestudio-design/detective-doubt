@@ -7,7 +7,7 @@ import type { VarValue, Vars } from '../../engine/types';
 import { Person, type Mood } from '../../art/Character';
 import { TOOL_INFO } from '../../tools';
 import { useProgress } from '../../store/progress';
-import { HootSays, Speak, StepTitle } from '../../ui/bits';
+import { HootSays, NewWords, Speak, StepTitle } from '../../ui/bits';
 import { sfx } from '../../ui/sound';
 import { Dials, ShowMath, Tool } from './ToolPanel';
 import type { StepProps } from './parts';
@@ -83,6 +83,7 @@ export function Lab({ s, send, cast }: StepProps) {
           </section>
           <HootSays live>{hints === 0 ? 'Whooo says so? Pick a setup that could break the claim.' : fill(claim.hints[hints - 1]!, who.params)}
             <div className="row" style={{ marginTop: 6 }}><button className="btn small" disabled={hints >= 3} onClick={() => { sfx('hoot'); send({ type: 'HINT', suspect: sel }); }}>{hints >= 3 ? 'No more hints' : `Hint ${hints + 1} of 3`}</button></div></HootSays>
+          {hints > 0 && <NewWords text={claim.hints.slice(0, hints).join(' ')} />}
           <button className="btn hot big" style={{ width: '100%' }} onClick={() => send({ type: 'OPEN_ACCUSE' })}>Make your case</button>
         </div>
       </div>
