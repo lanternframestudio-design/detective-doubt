@@ -8,6 +8,7 @@ import type { Lamp } from '../../engine/tasks';
 import type { CaseDef, Liar } from '../../engine/types';
 import { CAST, DrSure, Hoot, Person } from '../../art/Character';
 import { Scene } from '../../art/Scene';
+import { useProgress } from '../../store/progress';
 import { HootSays, NewWords, Speak, StepTitle } from '../../ui/bits';
 import { sfx } from '../../ui/sound';
 
@@ -17,6 +18,7 @@ export const claimText = (x: Suspect) => fill(x.claim.say, x.params);
 
 const Caption = ({ children }: { children: string }) => <p style={{ background: 'var(--amber)', color: '#1f2a5a', borderBottom: '3px solid var(--line)', padding: '8px 12px', fontWeight: 700, minHeight: 74 }}>{children}</p>;
 export function Comic({ def, cast, onDone }: { def: CaseDef; cast: number[]; onDone: () => void }) {
+  const calm = useProgress((q) => q.settings.calm);
   const panels = [
     { t: def.story[0], art: <div style={{ position: 'absolute', width: '32%', right: '6%', bottom: -6 }}><Hoot mood="think" /></div> },
     { t: def.story[1], art: def.boss ? <div style={{ position: 'absolute', width: '42%', left: '29%', bottom: -6 }}><DrSure /></div> : <div style={{ position: 'absolute', width: '42%', left: '8%', bottom: -6 }}><Person who={cast[0]!} mood="think" /></div> },
@@ -27,7 +29,7 @@ export function Comic({ def, cast, onDone }: { def: CaseDef; cast: number[]; onD
       <div className="row" style={{ justifyContent: 'space-between' }}><div><p className="muted">{def.place}</p><StepTitle>{def.title}</StepTitle></div><button className="btn" onClick={onDone}>Skip the comic</button></div>
       <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' }}>
         {panels.map((p, i) => (
-          <m.figure key={i} className="card" style={{ padding: 0, margin: 0, overflow: 'hidden' }} initial={{ opacity: 0, y: 24, rotate: i - 1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.25, type: 'spring', stiffness: 220, damping: 20 }}>
+          <m.figure key={i} className="card" style={{ padding: 0, margin: 0, overflow: 'hidden' }} initial={calm ? false : { opacity: 0, y: 24, rotate: i - 1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.25, type: 'spring', stiffness: 220, damping: 20 }}>
             <figcaption><Caption>{p.t}</Caption></figcaption><div style={{ position: 'relative', aspectRatio: '4 / 3', overflow: 'hidden' }}><Scene name={def.scene} />{p.art}</div>
           </m.figure>
         ))}
@@ -108,7 +110,7 @@ export function Fix({ s, send }: StepProps) {
         {fx.tiles.map((t, i) => <m.button key={i} className="btn tile" aria-pressed={held === i} disabled={slots.includes(i)} drag={!slots.includes(i)} dragSnapToOrigin whileDrag={{ scale: 1.08, zIndex: 9 }} onTap={() => tap(i)} onDragEnd={(e) => { const q = e as PointerEvent; const el = document.elementsFromPoint(q.clientX, q.clientY).map((x) => x.closest<HTMLElement>('[data-slot]')).find(Boolean); if (el) place(Number(el.dataset.slot), i); }}>{label(t[0])}</m.button>)}
       </div>
       <button className="btn go big" disabled={slots.includes(null) || over} onClick={() => void test()}>Test my rule</button>
-      {lamps && <section aria-live="polite" aria-label="Hidden tests" className="stack"><h3>{lamps.filter((l) => l.pass).length} of {lamps.length} lamps are green</h3><ul style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', padding: 0, margin: 0, listStyle: 'none' }}>{lamps.map((l, i) => <li key={i} className={`lamp ${l.pass ? 'on' : 'off'}`}><i aria-hidden="true">{l.pass ? '✓' : '✗'}</i><span>{l.text}: <strong>{l.pass ? 'works' : 'breaks'}</strong></span></li>)}</ul></section>}
+      {lamps && <section aria-live="polite" aria-label="Hidden tests" className="stack"><h2 className="sub">{lamps.filter((l) => l.pass).length} of {lamps.length} lamps are green</h2><ul style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', padding: 0, margin: 0, listStyle: 'none' }}>{lamps.map((l, i) => <li key={i} className={`lamp ${l.pass ? 'on' : 'off'}`}><i aria-hidden="true">{l.pass ? '✓' : '✗'}</i><span>{l.text}: <strong>{l.pass ? 'works' : 'breaks'}</strong></span></li>)}</ul></section>}
       {over ? <HootSays mood="happy">The rule works now! Next, tell us why the old one broke.<div style={{ marginTop: 8 }}><button className="btn go" onClick={() => send({ type: 'FIX', pass: true, rule })}>Explain it</button></div></HootSays> : s.message && lamps && <HootSays>{s.message}</HootSays>}
     </div>
   );
@@ -154,5 +156,5 @@ export function Explain({ s, send, def, seed }: StepProps) {
 /** The collectible card for a caught lie. */
 export function LiarCard({ claim, big }: { claim: Liar; big?: boolean }) {
   const params = drawParams(claim, 'card'), t = (x: string) => fill(x, params);
-  return <article className="card" style={{ background: 'var(--tool-soft)', maxWidth: big ? 420 : undefined }}><p className="muted" style={{ fontWeight: 700 }}>Liar Card, tier {claim.tier}{claim.hidden ? ', hidden lie' : ''}</p><h3>{claim.title}</h3><p>“{t(claim.say)}”</p><p><strong>Breaks when:</strong> {t(claim.breaks)}</p><p><strong>Really:</strong> {t(claim.truth)}</p><p style={{ marginTop: 6, borderTop: '3px dashed var(--line)', paddingTop: 6, fontWeight: 800 }}>{t(claim.lesson)}</p></article>;
+  return <article className="card" style={{ background: 'var(--tool-soft)', maxWidth: big ? 420 : undefined }}><p className="muted" style={{ fontWeight: 700 }}>Liar Card, tier {claim.tier}{claim.hidden ? ', hidden lie' : ''}</p><h2 className="sub">{claim.title}</h2><p>“{t(claim.say)}”</p><p><strong>Breaks when:</strong> {t(claim.breaks)}</p><p><strong>Really:</strong> {t(claim.truth)}</p><p style={{ marginTop: 6, borderTop: '3px dashed var(--line)', paddingTop: 6, fontWeight: 800 }}>{t(claim.lesson)}</p></article>;
 }

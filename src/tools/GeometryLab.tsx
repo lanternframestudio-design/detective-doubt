@@ -56,7 +56,7 @@ export default function GeometryLab(p: ToolProps) {
     return (
       <Stage h={232} mini={p.mini} label={`A triangle with sides ${a} and ${b} and an angle of ${g} degrees between them.`}>
         <polygon points={poly(O, A, B)} fill={C.soft} stroke={C.ink} strokeWidth={3} strokeLinejoin="round" />
-        {g === 90 ? <path d={`M${O[0] + 14} ${O[1]}v-14h-14`} fill="none" stroke={C.b} strokeWidth={3} /> : <Arc at={O} from={0} to={g} r={20} hue={C.b} />}
+        {g === 90 ? <path d={`M${O[0] + 14} ${O[1]}v-14h-14`} fill="none" stroke={C.b} strokeWidth={3} className="cased" /> : <Arc at={O} from={0} to={g} r={20} hue={C.b} />}
         <T x={(O[0] + A[0]) / 2} y={O[1] + 20} bold>{`a = ${a}`}</T><T x={O[0] - 34} y={(O[1] + B[1]) / 2 + 4} bold>{`b = ${b}`}</T><T x={O[0] - 14} y={O[1] + 22} size={12}>{`${g}°`}</T>
         <Tag x={Math.min(300, (A[0] + B[0]) / 2 + 40)} y={(A[1] + B[1]) / 2 - 22}>{`c = ${orAsk(show, fmt(Math.round(cc * 100) / 100))}`}</Tag>
         {show && <T x={262} y={24} size={12} bold>{`c² = ${fmt(Math.round(cc * cc * 100) / 100)}`}</T>}{show && <T x={262} y={42} size={12} bold>{`a² + b² = ${a * a + b * b}`}</T>}
@@ -85,7 +85,7 @@ export default function GeometryLab(p: ToolProps) {
     return (
       <Stage h={250} mini={p.mini} label={`A circle. The arc is ${c} degrees wide from the centre. You stand at ${t} along the rest of the edge.`}>
         <circle cx={O[0]} cy={O[1]} r={R} fill={C.paper} stroke={C.ink} strokeWidth={3} />
-        <path d={`M${A.join(' ')}A${R} ${R} 0 0 0 ${B.join(' ')}`} fill="none" stroke={C.b} strokeWidth={8} strokeLinecap="round" />
+        <path d={`M${A.join(' ')}A${R} ${R} 0 0 0 ${B.join(' ')}`} fill="none" stroke={C.b} strokeWidth={8} strokeLinecap="round" className="cased" />
         <path d={`M${A.join(' ')}L${O.join(' ')}L${B.join(' ')}`} fill={C.c} fillOpacity={0.35} stroke={C.ink} strokeWidth={2.5} /><path d={`M${A.join(' ')}L${Q.join(' ')}L${B.join(' ')}`} fill={C.a} fillOpacity={0.35} stroke={C.ink} strokeWidth={2.5} />
         <Tag x={O[0]} y={O[1] + 4} size={12}>{`${c}°`}</Tag>
         <Tag x={Math.max(40, Math.min(320, Q[0] + (Q[0] - O[0]) * 0.22))} y={Math.max(16, Q[1] - 14)}>{show ? `${fmt(Math.round((c / 2) * 10) / 10)}°` : '?'}</Tag>
@@ -100,7 +100,7 @@ export default function GeometryLab(p: ToolProps) {
     return (
       <Stage h={236} mini={p.mini} label={`Two parallel lines crossed by a line at ${a} degrees.`}>
         {ys.map((y) => <path key={y} d={`M20 ${y}H340`} stroke={C.ink} strokeWidth={4} strokeLinecap="round" />)}
-        <path d={`M${X(12)} 12L${X(218)} 218`} stroke={C.c} strokeWidth={5} strokeLinecap="round" />
+        <path d={`M${X(12)} 12L${X(218)} 218`} stroke={C.c} strokeWidth={5} strokeLinecap="round" className="cased" />
         {ys.map((y) => { const q: P = [X(y), y]; return <g key={y}><Arc at={q} from={0} to={a} r={24} hue={C.a} />{show && <><Arc at={q} from={a} to={180} r={18} hue={C.b} /><Arc at={q} from={180} to={180 + a} r={24} hue={C.a} /><Arc at={q} from={180 + a} to={360} r={18} hue={C.b} /></>}<T x={q[0] + 46} y={y - 10} bold>{y === 62 || show ? `${a}°` : '?'}</T><T x={q[0] - 46} y={y - 10} bold>{show ? `${180 - a}°` : '?'}</T></g>; })}
         <Grip p={p} name={v.bind('a')} x={X(24)} y={24} value={degAt(180, 115)} hue={C.c} />
       </Stage>

@@ -8,10 +8,10 @@ export function TopBar({ back, title, children }: { back?: string; title?: strin
   const band = useProgress((s) => s.band), muted = useProgress((s) => s.settings.muted), set = useProgress((s) => s.setSettings);
   return (
     <header className="topbar">
-      <Link className="brand" to={back ?? '/'} aria-label={back ? 'Back' : 'Detective Doubt, start page'}><span aria-hidden="true">{back ? '←' : '🔍'}</span><span>{title ?? 'Detective Doubt'}</span></Link>
+      <Link className="brand" to={back ?? '/'}><span aria-hidden="true">{back ? '←' : '🔍'}</span>{back && <span className="sr">Back.</span>}<span>{title ?? 'Detective Doubt'}</span></Link>
       <div className="row tools">
         {children}
-        {band && <Link className="btn small" to="/grade" aria-label={`Change grade. Now ${BAND_INFO[band].grade}`}>{BAND_INFO[band].grade.replace('Grade ', 'G').replace(' to ', '–')}</Link>}
+        {band && <Link className="btn small" to="/grade" aria-label={`${BAND_INFO[band].grade.replace('Grade ', 'G').replace(' to ', '–')}, change grade`}>{BAND_INFO[band].grade.replace('Grade ', 'G').replace(' to ', '–')}</Link>}
         <button className="btn small" aria-label={muted ? 'Sound off' : 'Sound on'} aria-pressed={!muted} onClick={() => set({ muted: !muted })}><span className="wide">{muted ? 'Sound off' : 'Sound on'}</span><span className="thin" aria-hidden="true">{muted ? '🔇' : '🔊'}</span></button>
       </div>
     </header>
@@ -47,7 +47,7 @@ export function NewWords({ text }: { text: string }) {
   useEffect(() => () => { if (list.length) saw(list.map(([w]) => w)); }, [list, saw]);
   const fresh = list.filter(([w]) => !seen.includes(w));
   if (!fresh.length) return null;
-  return <section className="card" aria-label="New words"><h3>New {fresh.length === 1 ? 'word' : 'words'}</h3><dl>{fresh.map(([w, m]) => <div key={w} style={{ marginTop: 4 }}><dt style={{ display: 'inline', fontWeight: 800 }}>{w}</dt><dd style={{ display: 'inline', margin: 0 }}>: {m}</dd></div>)}</dl></section>;
+  return <section className="card" aria-label="New words"><h2 className="sub">New {fresh.length === 1 ? 'word' : 'words'}</h2><dl>{fresh.map(([w, m]) => <div key={w} style={{ marginTop: 4 }}><dt style={{ display: 'inline', fontWeight: 800 }}>{w}</dt><dd style={{ display: 'inline', margin: 0 }}>: {m}</dd></div>)}</dl></section>;
 }
 export function Loading({ what = 'Loading' }: { what?: string }) { return <p role="status" style={{ padding: 24, textAlign: 'center', fontWeight: 700 }}>{what}…</p>; }
 export function download(name: string, text: string, type = 'application/json') {
@@ -59,5 +59,5 @@ export async function copy(text: string): Promise<boolean> { try { await navigat
 /** Moves focus to a heading when a step changes, so keyboard and screen-reader players land in the right place. */
 const land = (el: HTMLHeadingElement | null) => { if (el) { el.focus({ preventScroll: true }); scrollTo(0, 0); } };
 export function StepTitle({ children }: { children: ReactNode }) {
-  return <h2 tabIndex={-1} ref={land} style={{ outline: 'none' }}>{children}</h2>;
+  return <h1 className="step" tabIndex={-1} ref={land}>{children}</h1>;
 }

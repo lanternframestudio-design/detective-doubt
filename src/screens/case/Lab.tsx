@@ -62,7 +62,7 @@ export function Lab({ s, send, cast }: StepProps) {
       <div style={{ display: 'grid', gridTemplateColumns: '76px 1fr', gap: 16, alignItems: 'end' }}><Person who={cast[sel]!} mood={mood} /><div className="bubble side row" style={{ flexWrap: 'nowrap', justifyContent: 'space-between' }}><span>“{claimText(who)}”</span><Speak text={claimText(who)} /></div></div>
       <div className="lab-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))', alignItems: 'start' }}>
         <section className={`card stack ${cracked ? 'cracking' : ''}`} key={cracked ? `c${fresh}` : 'tool'} aria-label="Tool">
-          <div className="row" style={{ justifyContent: 'space-between' }}><h3>{TOOL_INFO[claim.tool].name}</h3><div className="row" style={{ gap: 6 }}><button className="btn small" disabled={hist[sel]!.length < 2} onClick={() => setHist((h) => h.map((x, i) => (i === sel ? x.slice(0, -1) : x)))}>Undo</button><button className="btn small" onClick={() => put(who.start)}>Reset</button></div></div>
+          <div className="row" style={{ justifyContent: 'space-between' }}><h2 className="sub">{TOOL_INFO[claim.tool].name}</h2><div className="row" style={{ gap: 6 }}><button className="btn small" disabled={hist[sel]!.length < 2} onClick={() => setHist((h) => h.map((x, i) => (i === sel ? x.slice(0, -1) : x)))}>Undo</button><button className="btn small" onClick={() => put(who.start)}>Reset</button></div></div>
           <div className="tool-box" data-testid="tool"><Tool {...toolProps} /></div>
           <p className="sr" aria-live="polite">{ok ? setupText(claim, who.params, vars) : fill(claim.whenT ?? '', who.params)}</p>
           <Dials p={toolProps} />
@@ -87,7 +87,7 @@ export function Lab({ s, send, cast }: StepProps) {
           <button className="btn hot big" style={{ width: '100%' }} onClick={() => send({ type: 'OPEN_ACCUSE' })}>Make your case</button>
         </div>
       </div>
-      <section aria-label="Evidence board"><h3>Evidence board</h3>
+      <section aria-label="Evidence board"><h2 className="sub">Evidence board</h2>
         {s.notes.length ? <ol style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', marginTop: 8 }}>{s.notes.map((n, i) => <EvidenceNote key={i} s={s} n={n} i={i} />)}</ol> : <p className="muted">Every test you run gets pinned here.</p>}
       </section>
     </div>

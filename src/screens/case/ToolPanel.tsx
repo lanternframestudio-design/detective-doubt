@@ -81,5 +81,5 @@ export function ShowMath({ claim, params, vars, out }: { claim: Claim; params: P
     const nice = FRIENDLY.test(src) && /[a-zA-Z]/.test(src);
     return <div><strong>{title}</strong>{nice ? <p>{pretty(src)} <span aria-hidden="true">→</span><span className="sr">becomes</span> {pretty(src, { ...params, ...vars })}</p> : null}<p>{words}</p></div>;
   };
-  return <div className="card stack"><h3>Show me the maths</h3><p className="muted">{setupText(claim, params, vars)}</p>{row('The claim', claim.p, out.pT)}{row('What the tool found', claim.r, out.rT)}</div>;
+  return <div className="card stack"><h2 className="sub">Show me the maths</h2><p className="muted">{setupText(claim, params, vars)}</p>{row('The claim', claim.p, out.pT)}{row('What the tool found', claim.r, out.rT)}</div>;
 }

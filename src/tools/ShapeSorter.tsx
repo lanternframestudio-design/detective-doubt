@@ -17,7 +17,7 @@ export function ShapePic({ name, turn = 0, cx, cy, size, marks, hue = C.a }: { n
         return (
           <g key={i} className="pop">
             {seq(ticks).map((t) => { const o = L / 2 + (t - (ticks - 1) / 2) * 5; return <line key={t} x1={x1 + ux * o - uy * 6} y1={y1 + uy * o + ux * 6} x2={x1 + ux * o + uy * 6} y2={y1 + uy * o - ux * 6} stroke={C.ink} strokeWidth={2.5} />; })}
-            {sq && <path d={`M${x1 + ux * 13} ${y1 + uy * 13}l${wx * 13} ${wy * 13}L${x1 + wx * 13} ${y1 + wy * 13}`} fill="none" stroke={C.b} strokeWidth={3} />}
+            {sq && <path d={`M${x1 + ux * 13} ${y1 + uy * 13}l${wx * 13} ${wy * 13}L${x1 + wx * 13} ${y1 + wy * 13}`} fill="none" stroke={C.b} strokeWidth={3} className="cased" />}
           </g>
         );
       })}
