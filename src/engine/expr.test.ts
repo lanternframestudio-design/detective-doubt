@@ -11,6 +11,7 @@ describe('safe expressions', () => {
     expect(run('s == "kite"', { s: 'kite' })).toBe(true);
     expect(same(0.1 + 0.2, 0.3)).toBe(true);
     expect(fill('{a} and {a * 1000}', { a: -2 })).toBe('−2 and −2000');
+    expect(fill('{n} rows of {n}, {n + 10} rows, 1.{n} parts', { n: 1 })).toBe('1 row of 1, 11 rows, 1.1 parts');
     expect(pretty('a ^ 2 + b', { a: 3, b: 4 })).toBe('3² + 4');
   });
   it.each(['import("fs")', 'a.constructor', 'f(x) = x', 'a = 3', 'constructor("return 1")()', 'cat.constructor("x")', '{a: 1}', 'evaluate("1")', 'a["b"]', '1; 2', 'toString()', '__proto__', '"abc"[1]'])('refuses %s', (bad) => {

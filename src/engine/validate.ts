@@ -75,6 +75,7 @@ export function validateClaim(claim: Claim, budget = RANDOM_RUNS): Report {
     rep.breakRate = rep.tested ? broke / rep.tested : 0;
     rep.breakers = [...breakers.values()];
     wrongTrue.forEach((t, i) => { if (t) bad(`wrong reason ${i + 1} is never false: "${claim.wrong[i]![0]}"`); });
+    if (claim.kind === 'liar' && !breakers.size) { bad('only 0 setups break it, 3 needed'); return rep; }
     const params = drawParams(claim, 'check');
     const scope = scopeOf(claim, params, sampleVars(claim, params, r));
     for (const s of [claim.say, claim.truth, claim.lesson, ...claim.hints, claim.why[0], ...claim.wrong.map((w) => w[0])]) {

@@ -10,6 +10,8 @@ import { loadBand } from '../src/content';
 import { validateClaim, MAX_WORDS, RANDOM_RUNS, type Report } from '../src/engine/validate';
 import { caseSchema } from '../src/engine/schema';
 import { buildCase } from '../src/engine/build';
+import { drawParams } from '../src/engine/claim';
+import { fill } from '../src/engine/expr';
 
 interface BandReport {
   band: Band; errors: string[]; reports: (Report & { say: string; kind: string; tier: number; tool: string; hidden: boolean })[];
@@ -20,7 +22,7 @@ const MIN = { liars: 20, twins: 40, cases: 20, bosses: 4, tier: 3, hidden: 3 };
 async function checkBand(band: Band): Promise<BandReport> {
   const { claims, cases, claimMap } = await loadBand(band);
   const errors: string[] = [];
-  const reports = claims.map((c) => ({ ...validateClaim(c), say: c.say, kind: c.kind, tier: c.tier, tool: c.tool, hidden: c.kind === 'liar' && !!c.hidden }));
+  const reports = claims.map((c) => ({ ...validateClaim(c), say: fill(c.say, drawParams(c, 'report')), kind: c.kind, tier: c.tier, tool: c.tool, hidden: c.kind === 'liar' && !!c.hidden }));
   for (const r of reports) for (const e of r.errors) errors.push(`${r.id}: ${e}`);
   const liars = claims.filter((c) => c.kind === 'liar');
   const need = (ok: boolean, m: string) => { if (!ok) errors.push(`${band}: ${m}`); };
