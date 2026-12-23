@@ -90,15 +90,6 @@ test('a picture handle works by mouse, by touch and by arrow keys, and undo puts
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect.poll(read).not.toBe(now);
 });
-test('running the same setup twice is blocked and free', async ({ page }) => {
-  await open(page, 'g78', '/case/g78-c01');
-  await toLab(page);
-  await page.getByTestId('run').click();
-  await expect(page.getByTestId('note')).toHaveCount(1);
-  await expect(page.getByTestId('run')).toBeDisabled();
-  await expect(page.getByText(`Tests ${(await planCase('g78-c01')).s.budget - 1}`, { exact: true })).toBeVisible();
-});
-
 test('a picture without handles can be pulled', async ({ page }) => {
   await open(page, 'g34', '/case/g34-c01');
   await toLab(page);

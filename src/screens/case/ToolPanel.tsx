@@ -3,8 +3,8 @@ import { fill, pretty } from '../../engine/expr';
 import { isRange, labelOf, scopeOf, setupText, valuesOf, type Outcome, type Params } from '../../engine/claim';
 import type { Claim, VarValue, Vars } from '../../engine/types';
 import { TOOL_VIEWS } from '../../tools';
-import { nudge, type ToolProps } from '../../tools/kit';
-import { Loading } from '../../ui/bits';
+import { HIGHEST, LOWEST, nudge, type ToolProps } from '../../tools/kit';
+import { Btn, Loading } from '../../ui/bits';
 
 export function Tool(p: ToolProps) {
   const View = TOOL_VIEWS[p.claim.tool];
@@ -64,9 +64,9 @@ export function Dials({ p }: { p: ToolProps & { set: (n: string, v: VarValue) =>
           <div key={k} className="dial">
             <div className="top"><label htmlFor={id}>{label}</label>{!own && <output htmlFor={id}>{String(v).replace('-', '−')}</output>}</div>
             <div className="turn">
-              <button className="btn" aria-label={`${label}: less`} onClick={() => p.set(k, nudge(p, k, -1))} disabled={at <= 0}>−</button>
+              <Btn className="btn" aria-label={`${label}: less`} onClick={() => p.set(k, nudge(p, k, -1))} why={at <= 0 && LOWEST}>−</Btn>
               <input id={id} type="range" min={0} max={vals.length - 1} step={1} value={at} aria-valuetext={own ? label : String(v)} onChange={(e) => p.set(k, vals[Number(e.target.value)]!)} />
-              <button className="btn" aria-label={`${label}: more`} onClick={() => p.set(k, nudge(p, k, 1))} disabled={at >= vals.length - 1}>+</button>
+              <Btn className="btn" aria-label={`${label}: more`} onClick={() => p.set(k, nudge(p, k, 1))} why={at >= vals.length - 1 && HIGHEST}>+</Btn>
             </div>
           </div>
         );

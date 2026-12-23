@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { m } from 'framer-motion';
 import { drawParams, type ExplainTask, type Slots } from '../../engine/claim';
 import { fill } from '../../engine/expr';
-import { canAccuse, canClearAll, proofOn, runsOn, type CaseEvent, type CaseState, type Suspect } from '../../engine/machine';
+import { canAccuse, canClearAll, proofOn, runsOn, testedWell, type CaseEvent, type CaseState, type Suspect } from '../../engine/machine';
 import { compute } from '../../engine/sandbox';
 import type { Lamp } from '../../engine/tasks';
 import type { CaseDef, Liar } from '../../engine/types';
 import { CAST, DrSure, Hoot, Person } from '../../art/Character';
 import { Scene } from '../../art/Scene';
 import { useProgress } from '../../store/progress';
-import { HootSays, NewWords, Speak, StepTitle } from '../../ui/bits';
+import { Btn, HootSays, NewWords, Speak, StepTitle, tellWhy } from '../../ui/bits';
 import { sfx } from '../../ui/sound';
 
 export interface StepProps { s: CaseState; send: (e: CaseEvent) => void; cast: number[]; def: CaseDef; seed: string }
@@ -58,7 +58,7 @@ export function Lineup({ s, send, cast }: StepProps) {
   );
 }
 export function Accuse({ s, send, cast }: StepProps) {
-  const clear = canClearAll(s);
+  const clear = canClearAll(s), [asked, setAsked] = useState(-1);
   return (
     <div className="stack">
       <StepTitle>Who is wrong?</StepTitle>
@@ -66,14 +66,15 @@ export function Accuse({ s, send, cast }: StepProps) {
       <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))' }}>
         {s.suspects.map((x, i) => {
           const c = canAccuse(s, i), proof = proofOn(s, i);
-          return <article key={x.claim.id} className="card stack"><div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 10, alignItems: 'center' }}><Person who={cast[i]!} mood={proof ? 'nervous' : 'sure'} /><p>“{claimText(x)}”</p></div><p>{runsOn(s, i).length} {runsOn(s, i).length === 1 ? 'test' : 'tests'}. {proof ? <strong>You have proof of a lie.</strong> : 'No proof of a lie.'}</p><button className="btn hot" style={{ width: '100%' }} disabled={!c.ok} onClick={() => send({ type: 'ACCUSE', suspect: i })}>{c.ok ? `Accuse ${nameOf(cast[i]!)}` : 'Test this person first'}</button></article>;
+          return <article key={x.claim.id} className="card stack"><div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 10, alignItems: 'center' }}><Person who={cast[i]!} mood={proof ? 'nervous' : 'sure'} /><p>“{claimText(x)}”</p></div><p>{runsOn(s, i).length} {runsOn(s, i).length === 1 ? 'test' : 'tests'}. {proof ? <strong>You have proof of a lie.</strong> : 'No proof of a lie.'}</p><Btn className="btn hot" style={{ width: '100%' }} why={!c.ok && c.why} onClick={() => { setAsked(i); send({ type: 'ACCUSE', suspect: i }); }}>Accuse {nameOf(cast[i]!)}</Btn>{!c.ok && <p style={{ fontWeight: 700 }}>{c.why}</p>}{asked === i && s.message && <div role="alert"><HootSays>{s.message}</HootSays></div>}</article>;
         })}
       </div>
-      <div className="card row" style={{ justifyContent: 'space-between' }}><p>{clear.ok ? 'You tested everyone well. Is nobody lying?' : clear.why}</p><button className="btn cool" disabled={!clear.ok} onClick={() => send({ type: 'ALL_HONEST' })}>Everyone is honest</button></div>
+      <div className="card row" style={{ justifyContent: 'space-between' }}><p>{clear.ok ? testedWell(s) ? 'You tested everyone well. Is nobody lying?' : 'Is nobody lying? A few tests can miss a lie. A wrong answer costs one heart.' : clear.why}</p><Btn className="btn cool" why={!clear.ok && clear.why} onClick={() => send({ type: 'ALL_HONEST' })}>Everyone is honest</Btn></div>
       <button className="btn" onClick={() => send({ type: 'BACK_TO_LAB' })}>Back to the lab</button>
     </div>
   );
 }
+const PLACED = 'This part is in a gap. Tap that gap to take it out.';
 export function Fix({ s, send }: StepProps) {
   const who = s.suspects[s.liar!]!, claim = who.claim as Liar, fx = claim.fix;
   const label = (t: string) => (fx.code ? t : fill(t, who.params));
@@ -83,7 +84,8 @@ export function Fix({ s, send }: StepProps) {
   const [lamps, setLamps] = useState<Lamp[] | null>(null);
   const [over, setOver] = useState(false);
   const place = (slot: number, tile: number | null) => { setLamps(null); setHeld(null); setSlots((q) => q.map((x, i) => (i === slot ? tile : x === tile ? null : x))); sfx('tap'); };
-  const tap = (t: number) => { if (!slots.includes(t)) setHeld(held === t ? null : t); };
+  const tap = (t: number) => { if (slots.includes(t)) tellWhy(PLACED); else setHeld(held === t ? null : t); };
+  const stop = over ? 'Your rule works. Press “Explain it”.' : slots.includes(null) ? 'Fill every gap first.' : '';
   const parts = label(fx.t).split(/(\[\d\])/);
   const rule = label(fx.t).replace(/\[(\d)\]/g, (_, i: string) => { const t = fx.tiles[slots[Number(i)] ?? -1]; return t ? label(t[0]) : '___'; });
   const test = async () => {
@@ -107,9 +109,9 @@ export function Fix({ s, send }: StepProps) {
       <p>Drag parts into the gaps. Or tap a part, then tap a gap. Tap a full gap to clear it. Hidden tests will check your rule.</p>
       <div className="card">{fx.code ? <pre className="rule">{body}</pre> : <p className="rule">{body}</p>}</div>
       <div className="row" role="group" aria-label="Parts">
-        {fx.tiles.map((t, i) => <m.button key={i} className="btn tile" aria-pressed={held === i} disabled={slots.includes(i)} drag={!slots.includes(i)} dragSnapToOrigin whileDrag={{ scale: 1.08, zIndex: 9 }} onTap={() => tap(i)} onDragEnd={(e) => { const q = e as PointerEvent; const el = document.elementsFromPoint(q.clientX, q.clientY).map((x) => x.closest<HTMLElement>('[data-slot]')).find(Boolean); if (el) place(Number(el.dataset.slot), i); }}>{label(t[0])}</m.button>)}
+        {fx.tiles.map((t, i) => <m.button key={i} className="btn tile" aria-pressed={held === i} title={slots.includes(i) ? PLACED : undefined} aria-disabled={slots.includes(i) || undefined} drag={!slots.includes(i)} dragSnapToOrigin whileDrag={{ scale: 1.08, zIndex: 9 }} onTap={() => tap(i)} onDragEnd={(e) => { const q = e as PointerEvent; const el = document.elementsFromPoint(q.clientX, q.clientY).map((x) => x.closest<HTMLElement>('[data-slot]')).find(Boolean); if (el) place(Number(el.dataset.slot), i); }}>{label(t[0])}</m.button>)}
       </div>
-      <button className="btn go big" disabled={slots.includes(null) || over} onClick={() => void test()}>Test my rule</button>
+      <div className="row"><Btn className="btn go big" why={stop} onClick={() => void test()}>Test my rule</Btn>{stop && <span>{stop}</span>}</div>
       {lamps && <section aria-live="polite" aria-label="Hidden tests" className="stack"><h2 className="sub">{lamps.filter((l) => l.pass).length} of {lamps.length} lamps are green</h2><ul style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', padding: 0, margin: 0, listStyle: 'none' }}>{lamps.map((l, i) => <li key={i} className={`lamp ${l.pass ? 'on' : 'off'}`}><i aria-hidden="true">{l.pass ? '✓' : '✗'}</i><span>{l.text}: <strong>{l.pass ? 'works' : 'breaks'}</strong></span></li>)}</ul></section>}
       {over ? <HootSays mood="happy">The rule works now! Next, tell us why the old one broke.<div style={{ marginTop: 8 }}><button className="btn go" onClick={() => send({ type: 'FIX', pass: true, rule })}>Explain it</button></div></HootSays> : s.message && lamps && <HootSays>{s.message}</HootSays>}
     </div>
@@ -132,6 +134,7 @@ export function Explain({ s, send, def, seed }: StepProps) {
   }, []);
   if (!task) return <p role="status">Getting your proof…</p>;
   const ready = task.kind === 'pick' ? one !== null : task.kind === 'order' || gaps.every((g) => g !== null);
+  const stop = ready ? '' : task.kind === 'pick' ? 'Pick an answer first.' : 'Fill every gap first.';
   const check = () => {
     const right = task.kind === 'pick' ? one === task.right : task.kind === 'order' ? order.every((x, k) => x === task.right[k]) : task.blanks.every((b, k) => gaps[k] === b.right);
     const answer = task.kind === 'pick' ? task.options[one!]! : task.kind === 'order' ? order.map((x) => task.cards[x]).join(' / ') : task.blanks.map((b, k) => b.options[gaps[k]!]).join(' / ');
@@ -145,11 +148,11 @@ export function Explain({ s, send, def, seed }: StepProps) {
       <div className="bubble" style={{ maxWidth: 640 }}>“{claimText(who)}”</div>
       <div style={{ height: 6 }} />
       {task.kind === 'pick' && <div role="radiogroup" aria-label={task.ask} className="stack">{task.options.map((o, k) => <button key={o} role="radio" aria-checked={one === k} className="btn" style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left' }} onClick={() => setOne(k)}><span aria-hidden="true">{one === k ? '●' : '○'}</span> {o}</button>)}</div>}
-      {task.kind === 'order' && <ol style={{ padding: 0, margin: 0, listStyle: 'none' }} className="stack">{order.map((c, k) => <m.li layout key={c} className="card" style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center' }}><span><strong>{k + 1}.</strong> {task.cards[c]}</span><span className="row" style={{ flexWrap: 'nowrap' }}><button className="btn small icon" disabled={k === 0} aria-label={`Move card ${k + 1} up`} onClick={() => move(k, -1)}>↑</button><button className="btn small icon" disabled={k === order.length - 1} aria-label={`Move card ${k + 1} down`} onClick={() => move(k, 1)}>↓</button></span></m.li>)}</ol>}
+      {task.kind === 'order' && <ol style={{ padding: 0, margin: 0, listStyle: 'none' }} className="stack">{order.map((c, k) => <m.li layout key={c} className="card" style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center' }}><span><strong>{k + 1}.</strong> {task.cards[c]}</span><span className="row" style={{ flexWrap: 'nowrap' }}><Btn className="btn small icon" why={k === 0 && 'This card is already first.'} aria-label={`Move card ${k + 1} up`} onClick={() => move(k, -1)}>↑</Btn><Btn className="btn small icon" why={k === order.length - 1 && 'This card is already last.'} aria-label={`Move card ${k + 1} down`} onClick={() => move(k, 1)}>↓</Btn></span></m.li>)}</ol>}
       {task.kind === 'cloze' && <div className="card stack">{task.blanks.map((b, k) => <label key={k} style={{ display: 'block', fontWeight: 600 }}>{task.parts[k]}<select className="field" value={gaps[k] ?? ''} onChange={(e) => setGaps((g) => g.map((x, j) => (j === k ? Number(e.target.value) : x)))}><option value="" disabled>Pick one</option>{b.options.map((o, j) => <option key={o} value={j}>{o}</option>)}</select>{gaps[k] != null && b.options[gaps[k]!]!.length > 34 && <span style={{ display: 'block', fontWeight: 500, marginTop: 4 }}>{b.options[gaps[k]!]}</span>}</label>)}</div>}
       <NewWords text={(task.kind === 'pick' ? task.options : task.kind === 'order' ? task.cards : task.blanks.flatMap((b) => b.options)).join(' ')} />
       {s.message && <HootSays live>{s.message}</HootSays>}
-      <button className="btn go big" disabled={!ready} onClick={check}>Close the case</button>
+      <div className="row"><Btn className="btn go big" why={stop} onClick={check}>Close the case</Btn>{stop && <span>{stop}</span>}</div>
     </div>
   );
 }

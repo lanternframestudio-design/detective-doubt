@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { loadBand } from '../content';
 import { buildCase } from './build';
-import { findBreakers, sampleVars, tagsOf, varied } from './claim';
-import { canClearAll, score, step, type CaseEvent, type CaseState } from './machine';
+import { findBreakers, sampleVars, setupKey, tagsOf, varied } from './claim';
+import { canAccuse, canClearAll, canRun, NO_TESTS, REPEAT, score, step, testedWell, type CaseEvent, type CaseState } from './machine';
 import { rng } from './rng';
 import { makeTranscript, shareText } from './transcript';
 import { transcriptSchema } from './schema';
@@ -32,7 +32,7 @@ describe('the case state machine', () => {
     const again = step(s, run);
     expect(again.budget).toBe(s.budget);
     expect(again.notes).toHaveLength(1);
-    expect(again.message).toMatch(/already/);
+    expect(again.message).toBe(REPEAT);
   });
   it('asks for a run, then for proof, without taking a heart', () => {
     let s = play(lab(make()), { type: 'OPEN_ACCUSE' });
@@ -51,10 +51,16 @@ describe('the case state machine', () => {
     expect(s).toMatchObject({ phase: 'results', closed: false });
     expect(score(s).stars).toBe(0);
   });
-  it('clears a boss case with no liar only after enough different tests', () => {
+  it('clears a boss case with no liar after one test each, and knows when the tests were varied', () => {
     let s = lab(make(boss));
     expect(s.liar).toBeNull();
     expect(canClearAll(s).ok).toBe(false);
+    let once = s;
+    for (const i of [2, 0]) once = step(once, { type: 'RUN', suspect: i, vars: once.suspects[i]!.start });
+    expect(canClearAll(once)).toMatchObject({ ok: false });
+    once = step(once, { type: 'RUN', suspect: 1, vars: once.suspects[1]!.start });
+    expect(canClearAll(once)).toEqual({ ok: true });
+    expect(testedWell(once)).toBe(false);
     for (const [i, x] of s.suspects.entries()) {
       const r = rng(i); const first = sampleVars(x.claim, x.params, r);
       let second = first;
@@ -62,6 +68,7 @@ describe('the case state machine', () => {
       s = play(s, { type: 'RUN', suspect: i, vars: first }, { type: 'RUN', suspect: i, vars: second });
     }
     expect(s.notes.every((n) => n.same)).toBe(true);
+    expect(testedWell(s)).toBe(true);
     s = play(s, { type: 'OPEN_ACCUSE' }, { type: 'ALL_HONEST' });
     expect(s.phase).toBe('explain');
   });
@@ -109,5 +116,50 @@ describe('the case state machine', () => {
     const claim = { ...band.claims[0]!, vars: { a: [-5, 20, 0.5, 'a'], b: [0, 20, 1, 'b'] } } as (typeof band.claims)[0];
     expect(tagsOf(claim, { a: 0, b: 0 })).toEqual(expect.arrayContaining(['zero', 'equal']));
     expect(tagsOf(claim, { a: -2.5, b: 20 })).toEqual(expect.arrayContaining(['negative', 'fraction', 'big']));
+  });
+});
+
+describe('players are free to test anyone', () => {
+  /** A setup nobody has run yet on this suspect. */
+  const fresh = (s: CaseState, i: number, salt = 0) => { const x = s.suspects[i]!, r = rng(`f${salt}`), used = new Set(s.notes.filter((n) => n.suspect === i).map((n) => n.key)); for (;;) { const v = sampleVars(x.claim, x.params, r); if (!used.has(setupKey(v))) return v; } };
+  const run = (s: CaseState, i: number): CaseState => step(s, { type: 'RUN', suspect: i, vars: fresh(s, i) });
+
+  it('lets every suspect be picked and tested next, whatever was tested before', () => {
+    fc.assert(fc.property(fc.array(fc.nat(2), { maxLength: 7 }), (order) => {
+      let s = lab(make());
+      for (const i of order) {
+        for (const other of [0, 1, 2]) expect(canRun(s, other, fresh(s, other))).toEqual({ ok: true });
+        const before = s;
+        s = run(s, i);
+        expect(s.notes.at(-1)!.suspect).toBe(i);
+        expect(s.budget).toBe(before.budget - 1);
+      }
+      // One shared budget, and each person keeps only their own history.
+      for (const i of [0, 1, 2]) expect(s.notes.filter((n) => n.suspect === i)).toHaveLength(order.filter((x) => x === i).length);
+    }), { numRuns: 60 });
+  });
+  it('stops a repeat only for the same suspect and setup, for free', () => {
+    let s = lab(make());
+    const vars = s.suspects[0]!.start;
+    s = step(s, { type: 'RUN', suspect: 0, vars });
+    expect(canRun(s, 0, vars)).toEqual({ ok: false, why: REPEAT });
+    expect(canRun(s, 0, fresh(s, 0))).toEqual({ ok: true });
+    expect(canRun(s, 1, s.suspects[1]!.start)).toEqual({ ok: true });
+  });
+  it('stops every run at zero budget, but still lets you accuse', () => {
+    let s = lab(make());
+    while (s.budget > 0) s = run(s, 0);
+    for (const i of [0, 1, 2]) expect(canRun(s, i, fresh(s, i))).toEqual({ ok: false, why: NO_TESTS });
+    expect(run(s, 1).notes).toHaveLength(s.notes.length);
+    expect(canAccuse(s, 0)).toEqual({ ok: true });
+    expect(step(s, { type: 'OPEN_ACCUSE' }).phase).toBe('accuse');
+  });
+  it('needs exactly one test on the accused person and none on the others', () => {
+    for (const i of [0, 1, 2]) {
+      const s = lab(make());
+      expect(canAccuse(s, i).ok).toBe(false);
+      const after = run(s, i);
+      for (const j of [0, 1, 2]) expect(canAccuse(after, j).ok).toBe(j === i);
+    }
   });
 });

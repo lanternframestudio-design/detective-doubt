@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { measure, packCells, parseCells, rectCells } from '../engine/grid';
 import { Outline, PaintGrid } from './AreaGrid';
-import { C, seq, Stage, T, type ToolProps } from './kit';
+import { C, HIGHEST, LOWEST, seq, Stage, T, type ToolProps } from './kit';
 import AreaGrid from './AreaGrid';
+import { Btn } from '../ui/bits';
 import type { Claim, Vars, VarDef, View } from '../engine/types';
 
 const MODES = ['Paint', 'Rectangle', 'Scale', 'Cut and Move', 'Triangle', 'Fixed Edge', 'Compare'] as const;
@@ -16,6 +17,7 @@ const SETUPS: Partial<Record<Mode, { claim: Claim; start: Vars; tell: (v: Record
   'Fixed Edge': { claim: bench({ w: [1, 11, 1, 'Wide'] }, { mode: 'loop', half: '12', w: 'w' }), start: { w: 4 }, tell: (v) => `The string stays 24 long. The area is ${v.w! * (12 - v.w!)}.` },
   Compare: { claim: bench({ w: [1, 12, 1, 'A wide'], h: [1, 12, 1, 'A high'], w2: [1, 12, 1, 'B wide'], h2: [1, 12, 1, 'B high'] }, { mode: 'compare', w: 'w', h: 'h', w2: 'w2', h2: 'h2' }), start: { w: 12, h: 1, w2: 4, h2: 4 }, tell: (v) => `A: area ${v.w! * v.h!}, edge ${2 * (v.w! + v.h!)}. B: area ${v.w2! * v.h2!}, edge ${2 * (v.w2! + v.h2!)}.` },
 };
+const EMPTY = 'Paint a square first.', INSIDE = 'The cut must stay inside the shape.';
 /** Counts up through the squares, then the edges, so the numbers mean something. */
 function Measure({ cells }: { cells: string }) {
   const m = measure(cells), [n, setN] = useState<number | null>(null);
@@ -28,7 +30,7 @@ function Measure({ cells }: { cells: string }) {
     return () => clearTimeout(t);
   }, [n, total]);
   const area = n === null ? m.area : Math.min(n, m.area), edge = n === null ? m.edge : Math.max(0, n - m.area);
-  return <div className="row" style={{ justifyContent: 'space-between' }}><p data-testid="measure" style={{ fontWeight: 800, fontSize: '1.15rem' }}><span>Area = {area} {area === 1 ? 'square' : 'squares'}</span>, <span>Edge length = {edge}</span></p><p>Width {m.width}, height {m.height}</p><button className="btn small" onClick={() => setN(0)} disabled={!m.area}>Measure (count them)</button></div>;
+  return <div className="row" style={{ justifyContent: 'space-between' }}><p data-testid="measure" style={{ fontWeight: 800, fontSize: '1.15rem' }}><span>Area = {area} {area === 1 ? 'square' : 'squares'}</span>, <span>Edge length = {edge}</span></p><p>Width {m.width}, height {m.height}</p><Btn className="btn small" onClick={() => setN(0)} why={!m.area && EMPTY}>Measure (count them)</Btn></div>;
 }
 function DrawRect({ size, onDone, cells }: { size: number; cells: string; onDone: (c: string) => void }) {
   const [box, setBox] = useState<[number, number, number, number] | null>(null), from = useRef<[number, number] | null>(null), s = 288 / size;
@@ -55,16 +57,16 @@ export default function AreaStudio() {
   return (
     <section className="card stack" aria-label="Area Grid bench" style={{ maxWidth: 720 }}>
       <div className="options" role="group" aria-label="Mode">{MODES.map((k) => <button key={k} className="btn" aria-pressed={mode === k} onClick={() => setMode(k)}>{k}</button>)}</div>
-      <div className="row"><button className="btn small" disabled={free ? hist.length < 2 : log.length < 2} onClick={() => (free ? setHist((h) => h.slice(0, -1)) : setVals((o) => ({ ...o, [mode]: log.slice(0, -1) })))}>Undo</button><button className="btn small" onClick={() => (free ? put('') : set && change(set.start))}>{free ? 'Clear' : 'Reset'}</button>
+      <div className="row"><Btn className="btn small" why={(free ? hist : log).length < 2 && 'Nothing to undo yet.'} onClick={() => (free ? setHist((h) => h.slice(0, -1)) : setVals((o) => ({ ...o, [mode]: log.slice(0, -1) })))}>Undo</Btn><button className="btn small" onClick={() => (free ? put('') : set && change(set.start))}>{free ? 'Clear' : 'Reset'}</button>
         {free && <label className="row" style={{ gap: 6, fontWeight: 700 }}>Grid<select className="field" aria-label="Grid size" style={{ width: 'auto' }} value={size} onChange={(e) => { const n = Number(e.target.value); setSize(n); put(packCells(parseCells(cells).filter((c) => c[0] < n && c[1] < n))); }}>{[6, 8, 12, 16, 24].map((n) => <option key={n} value={n}>{n} by {n}</option>)}</select></label>}
         {free && <button className="btn small" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>Zoom</button>}</div>
       {free && zoom && <div className="row" role="group" aria-label="Move the zoomed grid">{([['Left', -1, 0], ['Right', 1, 0], ['Up', 0, -1], ['Down', 0, 1]] as const).map(([n, x, y]) => <button key={n} className="btn small" onClick={() => view.current?.scrollBy({ left: x * 120, top: y * 120 })}>{n}</button>)}</div>}
       <div ref={view} data-testid="bench" style={{ overflow: free && zoom ? 'auto' : undefined, maxHeight: free && zoom ? 460 : undefined }}><div style={{ width: free && zoom ? '200%' : undefined }} className={free && zoom ? undefined : 'tool-box'}>{body}</div></div>
       {mode === 'Rectangle' && <div className="row"><span>Drag on the grid, or use these:</span><button className="btn small" onClick={() => rect(1, 0)}>Wider</button><button className="btn small" onClick={() => rect(-1, 0)}>Thinner</button><button className="btn small" onClick={() => rect(0, 1)}>Taller</button><button className="btn small" onClick={() => rect(0, -1)}>Shorter</button></div>}
-      {free ? <><p className="sr" aria-live="polite">{`Area ${m.area}, edge length ${m.edge}.`}</p><Measure cells={cells} /><div className="row"><strong>Scale it:</strong>{[2, 3].map((k) => <button key={k} className="btn small" aria-pressed={big === k} disabled={!m.area} onClick={() => setBig(big === k ? 1 : k)}>×{k}</button>)}</div>
+      {free ? <><p className="sr" aria-live="polite">{`Area ${m.area}, edge length ${m.edge}.`}</p><Measure cells={cells} /><div className="row"><strong>Scale it:</strong>{[2, 3].map((k) => <Btn key={k} className="btn small" aria-pressed={big === k} why={!m.area && EMPTY} onClick={() => setBig(big === k ? 1 : k)}>×{k}</Btn>)}</div>
         {big > 1 && <div data-testid="scaled"><Stage h={Math.min(520, m.height * big * s2 + 12)} label={`The shape with sides ${big} times as long.`}>{up.map(([x, y], i) => seq(big * big).map((k) => <rect key={`${x},${y},${k}`} x={8 + ((x - left) * big + (k % big)) * s2} y={6 + ((y - top) * big + Math.floor(k / big)) * s2} width={s2} height={s2} fill={k ? C.c : C.a} stroke={C.paper} className="fly" style={{ animationDelay: `${Math.min(1200, i * 30 + k * 160)}ms` }} />))}</Stage><p aria-live="polite"><strong>New area = {m.area * big * big} squares.</strong> Each old square became {big} × {big} = {big * big} squares. New edge length = {m.edge * big}.</p></div>}</>
         : set && now && <p aria-live="polite" style={{ fontWeight: 700 }}>{set.tell(now as Record<string, number>)}</p>}
-      {tool && <div className="row">{Object.entries(set!.claim.vars).map(([k, d]) => Array.isArray(d) && <span key={k} className="chip" style={{ padding: 2 }}><button className="btn small icon" aria-label={`${d[3]}: less`} disabled={Number(now![k]) <= d[0]} onClick={() => tool.set!(k, Number(now![k]) - 1)}>−</button>{d[3]} {now![k]}<button className="btn small icon" aria-label={`${d[3]}: more`} disabled={Number(now![k]) >= d[1]} onClick={() => tool.set!(k, Number(now![k]) + 1)}>+</button></span>)}</div>}
+      {tool && <div className="row">{Object.entries(set!.claim.vars).map(([k, d]) => Array.isArray(d) && <span key={k} className="chip" style={{ padding: 2 }}><Btn className="btn small icon" aria-label={`${d[3]}: less`} why={Number(now![k]) <= d[0] ? LOWEST : !fits({ ...now, [k]: Number(now![k]) - 1 }) && INSIDE} onClick={() => tool.set!(k, Number(now![k]) - 1)}>−</Btn>{d[3]} {now![k]}<Btn className="btn small icon" aria-label={`${d[3]}: more`} why={Number(now![k]) >= d[1] ? HIGHEST : !fits({ ...now, [k]: Number(now![k]) + 1 }) && INSIDE} onClick={() => tool.set!(k, Number(now![k]) + 1)}>+</Btn></span>)}</div>}
     </section>
   );
 }

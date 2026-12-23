@@ -54,7 +54,7 @@ export async function solve(page: Page, plan: { s: CaseState; def: CaseDef; seed
     await runTest(page, x, s.liar, proof);
     await expect(page.getByTestId('note').last()).toContainText('LIE!');
     await page.getByRole('button', { name: 'Make your case' }).click();
-    await page.getByRole('button', { name: /^Accuse / }).click();
+    await page.getByRole('button', { name: /^Accuse / }).nth(s.liar!).click();
     const fix = goodFix(claim, x.params)!;
     const parts = page.getByRole('group', { name: 'Parts' }).getByRole('button');
     for (const [slot, tile] of fix.entries()) { await parts.nth(tile).click(); await expect(parts.nth(tile)).toHaveAttribute('aria-pressed', 'true'); await page.locator(`[data-slot="${slot}"]`).click(); await expect(parts.nth(tile)).toBeDisabled(); }

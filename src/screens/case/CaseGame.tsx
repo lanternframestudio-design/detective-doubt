@@ -68,7 +68,7 @@ export default function CaseGame({ def, claims, seed, mode, back, after, onAgain
       <Page back={back} title={def.title} bar={phase !== 'intro' && phase !== 'results' ? <><span className="chip" style={{ color: 'var(--ink)' }}>Tests {s.budget}</span><span className="chip" style={{ color: 'var(--ink)' }} role="img" aria-label={`Trust hearts: ${s.hearts} of 3`}>{'♥'.repeat(s.hearts)}{'♡'.repeat(3 - s.hearts)}</span></> : null}>
         <div className="stack" data-testid={`phase-${phase}`}>
           {tip && <HootSays live>{tip}</HootSays>}
-          {s.message && (phase === 'lab' || phase === 'accuse') && <p role="alert" className="card" style={{ background: 'var(--tool-soft)', fontWeight: 700 }}>{s.message}</p>}
+          {s.message && phase === 'lab' && <p role="alert" className="card" style={{ background: 'var(--tool-soft)', fontWeight: 700 }}>{s.message}</p>}
           {phase === 'intro' && <Comic def={def} cast={cast} onDone={() => send({ type: 'START' })} />}
           {phase === 'lineup' && <Lineup {...props} />}
           {(phase === 'lab' || phase === 'accuse') && <div hidden={phase !== 'lab'}><Lab {...props} /></div>}
@@ -95,7 +95,7 @@ function Results({ s, def, mode, seed, record, after, onAgain }: { s: CaseState;
         <section className="card stack"><p style={{ fontSize: '2.6rem', lineHeight: 1 }}><Stars n={sc.stars} /></p>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}><li>{'✓'} Closed the case</li><li>{sc.withinPar ? '✓' : '✗'} Used {s.par} tests or fewer (you used {s.notes.length})</li><li>{sc.clean ? '✓' : '✗'} No wrong accusation or wrong answer</li></ul>
           <p><strong>{sc.points} points.</strong> {sc.hints ? `${sc.hints} ${sc.hints === 1 ? 'hint' : 'hints'} used.` : 'No hints used.'}</p></section>
-        {liar ? <LiarCard claim={liar} big /> : <div className="card"><h2 className="sub">No liar here</h2><p>You tested everyone in different ways and nothing broke. It takes skill to say “this one is true”.</p></div>}
+        {liar ? <LiarCard claim={liar} big /> : <div className="card"><h2 className="sub">No liar here</h2><p>You tested everyone and nothing broke. It takes skill to say “this one is true”.</p></div>}
       </div>
       <section className="card stack"><h2 className="sub">Share</h2><pre style={{ fontFamily: 'inherit', whiteSpace: 'pre-wrap', margin: 0 }} data-testid="share">{share}</pre>
         <div className="row"><button className="btn small" onClick={() => void copy(share).then((ok) => setMsg(ok ? 'Copied.' : 'Select the text above to copy it.'))}>Copy result</button><button className="btn small" data-testid="save-transcript" onClick={() => { download(`transcript-${def.id}.json`, JSON.stringify(record, null, 2)); setMsg('Saved. Give this file to your teacher.'); }}>Save my Thinking Transcript</button><span role="status">{msg}</span></div></section>

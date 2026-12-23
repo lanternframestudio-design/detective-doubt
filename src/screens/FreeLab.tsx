@@ -5,7 +5,8 @@ import { tasks } from '../engine/tasks';
 import { BANDS, TOOLS, type Claim, type ToolName, type VarValue } from '../engine/types';
 import { TOOL_INFO } from '../tools';
 import { useProgress } from '../store/progress';
-import { Loading, Page } from '../ui/bits';
+import { REPEAT } from '../engine/machine';
+import { Loading, Page, tellWhy } from '../ui/bits';
 import AreaStudio from '../tools/AreaStudio';
 import { Dials, ShowMath, Tool } from './case/ToolPanel';
 import { loadBand } from '../content';
@@ -18,11 +19,11 @@ function Bench({ claim }: { claim: Claim }) {
   const [code, setCode] = useState<ReturnType<typeof tasks.run> | null>(null);
   const shown = claim.code ? (ran === setupKey(vars) ? code : null) : out;
   const p = { claim, params, vars, set: (k: string, v: VarValue) => setVars((o) => ({ ...o, [k]: v })), out: shown };
-  const run = async () => { if (claim.code) { const { inSandbox } = await import('../engine/sandbox'); setCode(await inSandbox('run', claim, params, vars)); } setRan(setupKey(vars)); };
+  const run = async () => { if (!ok || shown) { tellWhy(ok ? REPEAT : fill(claim.whenT ?? 'Change the setup.', params)); return; } if (claim.code) { const { inSandbox } = await import('../engine/sandbox'); setCode(await inSandbox('run', claim, params, vars)); } setRan(setupKey(vars)); };
   return (
     <div className="card stack"><p><strong>Idea to play with:</strong> “{fill(claim.say, params)}”</p><div className="tool-box"><Tool {...p} /></div><Dials p={p} />
       {!ok && <p role="status"><strong>{fill(claim.whenT ?? 'Change the setup.', params)}</strong></p>}
-      <button className="btn go big" disabled={!ok || !!shown} onClick={() => void run()}>{shown ? 'Change something' : 'RUN'}</button>
+      <button className="btn go big" onClick={() => void run()}>RUN</button>
       <div aria-live="polite">{shown && <ShowMath claim={claim} params={params} vars={vars} out={shown} />}</div></div>
   );
 }
