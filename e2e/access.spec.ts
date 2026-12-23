@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { goodFix, runClaim, setupKey } from '../src/engine/claim';
+import { goodFix, runClaim, setupKey, valuesOf } from '../src/engine/claim';
 import type { Liar } from '../src/engine/types';
 import { open, planCase, reach, runTest, solve } from './solve';
 
@@ -35,7 +35,7 @@ for (const id of ['g34-c02', 'g56-c03', 'g78-c04', 'g910-c23'])
     await runTest(page, x, s.liar!, reach(x, (v) => !runClaim(x.claim, x.params, v).same && setupKey(v) !== setupKey(x.start)));
     await page.getByRole('button', { name: 'Show me the maths' }).click(); await page.getByRole('button', { name: 'Hint 1 of 3' }).click(); await both('lab after a run');
     await page.getByRole('button', { name: 'Make your case' }).click(); await both('accuse');
-    await page.getByRole('button', { name: /^Accuse / }).click(); await both('fix');
+    await page.getByRole('button', { name: /^Accuse / }).nth(s.liar!).click(); await both('fix');
     const parts = page.getByRole('group', { name: 'Parts' }).getByRole('button');
     for (const [slot, tile] of goodFix(x.claim as Liar, x.params)!.entries()) { await parts.nth(tile).click(); await page.locator(`[data-slot="${slot}"]`).click(); }
     await page.getByRole('button', { name: 'Test my rule' }).click(); await page.getByRole('button', { name: 'Explain it' }).waitFor(); await both('fix lamps');
@@ -52,10 +52,10 @@ test('a whole case can be played with only the keyboard', async ({ page }) => {
   await open(page, 'g56', '/case/g56-c01');
   const { s } = await planCase('g56-c01'), x = s.suspects[s.liar!]!;
   /** Presses Tab until the wanted thing has focus, like a real keyboard player. */
-  const tabTo = async (by: 'name' | 'testid' | 'type', want: string) => {
+  const tabTo = async (by: 'name' | 'testid' | 'id', want: string) => {
     for (let i = 0; i < 90; i++) {
       await page.keyboard.press('Tab');
-      const now = await page.evaluate(() => { const el = document.activeElement as HTMLInputElement | null; return { name: el?.getAttribute('aria-label') ?? el?.textContent ?? '', testid: el?.dataset.testid ?? '', type: el?.type ?? '' }; });
+      const now = await page.evaluate(() => { const el = document.activeElement as HTMLElement | null; return { name: el?.getAttribute('aria-label') ?? el?.textContent ?? '', testid: el?.dataset.testid ?? '', id: el?.id ?? '' }; });
       if (by === 'name' ? now.name.includes(want) : now[by] === want) return;
     }
     throw new Error(`Could not reach ${want} with Tab`);
@@ -65,12 +65,15 @@ test('a whole case can be played with only the keyboard', async ({ page }) => {
   await press('Skip the comic'); await press('Open the lab');
   const name = (await page.getByRole('tab').nth(s.liar!).textContent())!;
   if (s.liar !== 0) await press(name.trim().slice(0, 6));
-  for (let i = 0; i < 12; i++) {
-    if (await page.getByTestId('run').isEnabled()) { await tabTo('testid', 'run'); await page.keyboard.press('Space'); await expect(page.getByTestId('result')).toBeVisible(); }
-    if (await page.getByTestId('result').getByText('DIFFERENT').count()) break;
-    await tabTo('type', 'range'); await page.keyboard.press(i % 2 ? 'ArrowLeft' : 'ArrowRight');
+  // Turn every dial to a setup that breaks the claim, with only Home and the arrow keys.
+  const proof = reach(x, (v) => !runClaim(x.claim, x.params, v).same);
+  for (const [k, d] of Object.entries(x.claim.vars)) {
+    await tabTo('id', `dial-${k}`); await page.keyboard.press('Home');
+    for (let n = valuesOf(d).indexOf(proof[k]!); n > 0; n--) await page.keyboard.press('ArrowRight');
   }
-  await press('Make your case'); await press('Accuse ');
+  await tabTo('testid', 'run'); await page.keyboard.press('Space');
+  await expect(page.getByTestId('result')).toContainText('DIFFERENT');
+  await press('Make your case'); await press(`Accuse ${name.split(' (')[0]!.trim()}`);
   for (const [slot, tile] of goodFix(x.claim as Liar, x.params)!.entries()) {
     const part = (await page.getByRole('group', { name: 'Parts' }).getByRole('button').nth(tile).textContent())!;
     await press(part); await press(`Gap ${slot + 1}`);

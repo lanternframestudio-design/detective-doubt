@@ -4,6 +4,7 @@ import { compile, fill, run, type Scope, type Val } from '../engine/expr';
 import { isRange, labelOf, scopeOf, valuesOf, type Outcome, type Params } from '../engine/claim';
 import type { Claim, VarValue, Vars, View, ViewValue } from '../engine/types';
 
+export const LOWEST = 'This is as low as it goes.', HIGHEST = 'This is as high as it goes.';
 export interface ToolProps {
   claim: Claim;
   params: Params;

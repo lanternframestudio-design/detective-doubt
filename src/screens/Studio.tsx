@@ -6,7 +6,7 @@ import { inSandbox } from '../engine/sandbox';
 import { BANDS, type Band, type Liar } from '../engine/types';
 import type { Report } from '../engine/validate';
 import { BAND_INFO, useProgress } from '../store/progress';
-import { copy, download, Page } from '../ui/bits';
+import { Btn, copy, download, Page } from '../ui/bits';
 import { Dials, Tool } from './case/ToolPanel';
 
 const PICTURES: [Picture, string][] = [['NumberLine', 'Number line'], ['BalanceScale', 'Balance scale'], ['CalculatorTrace', 'Calculator']];
@@ -47,7 +47,7 @@ export default function Studio() {
             {text('rule', 'The wrong rule', 'What the claim would work out.', 80)}{text('real', 'The real rule', undefined, 80)}{text('other', 'One more wrong rule', 'A tempting wrong part for the repair step.', 80)}{text('unit', 'Unit word (optional)', 'Like squares, or cm.', 16)}
             <Field label="Picture"><select className="field" value={d.picture} onChange={(e) => put({ picture: e.target.value as Picture })}>{PICTURES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field></fieldset>
           <fieldset className="card stack"><legend className="legend">4. Hints and reasons</legend>{text('hint1', 'Hint 1: a nudge')}{text('hint2', 'Hint 2: what to try')}{text('hint3', 'Hint 3: a full setup')}{text('why', 'The true reason')}{text('wrong1', 'A wrong reason')}{text('wrong2', 'Another wrong reason')}{text('lesson', 'What to remember')}<p className="muted">The checker can test numbers, but it cannot read your reasons. Read them once more yourself.</p></fieldset>
-          <div className="row"><button className="btn go big" disabled={busy}>{busy ? 'Checking…' : 'Check my claim'}</button><button type="button" className="btn" onClick={() => file.current?.click()}>Open a claim file</button><input ref={file} type="file" accept=".json" hidden onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ''; }} /></div>
+          <div className="row"><Btn className="btn go big" why={busy && 'The checker is still working. Wait a moment.'}>{busy ? 'Checking…' : 'Check my claim'}</Btn><button type="button" className="btn" onClick={() => file.current?.click()}>Open a claim file</button><input ref={file} type="file" accept=".json" hidden onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ''; }} /></div>
         </form>
         <section className="card stack" aria-live="polite" style={{ position: 'sticky', top: 8 }} data-testid="checked"><h2>Checker</h2>
           {msg && <p><strong>{msg}</strong></p>}

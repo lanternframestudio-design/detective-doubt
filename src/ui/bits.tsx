@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { create } from 'zustand';
 import { Hoot, type Mood } from '../art/Character';
 import { useProgress, BAND_INFO } from '../store/progress';
 import { canSpeak, speak } from './sound';
@@ -17,8 +18,21 @@ export function TopBar({ back, title, children }: { back?: string; title?: strin
     </header>
   );
 }
+const useWhy = create<{ text: string; n: number }>(() => ({ text: '', n: 0 }));
+/** Says in a bar at the bottom why a button did nothing. It works for touch, mouse, keyboard and screen readers. */
+export const tellWhy = (text: string) => useWhy.setState((s) => ({ text, n: s.n + 1 }));
+function WhyBar() {
+  const { text, n } = useWhy();
+  useEffect(() => { const t = setTimeout(() => useWhy.setState({ text: '' }), 4500); return () => clearTimeout(t); }, [n]);
+  useEffect(() => () => useWhy.setState({ text: '' }), []);
+  return <p role="status" className={text ? 'why-bar' : 'sr'} data-testid="why-bar">{text}</p>;
+}
+/** A button that can be off, but never silently: `why` turns it off, shows as a tooltip, and is said when it is pressed. */
+export function Btn({ why, onClick, title, ...p }: Omit<ComponentProps<'button'>, 'disabled'> & { why?: string | false | null }) {
+  return <button {...p} title={why || title} aria-disabled={why ? true : undefined} onClick={why ? (e) => { e.preventDefault(); tellWhy(why); } : onClick} />;
+}
 export function Page({ back, title, bar, children, wide }: { back?: string; title?: string; bar?: ReactNode; children: ReactNode; wide?: boolean }) {
-  return <><a className="skip btn" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the page</a><TopBar back={back} title={title}>{bar}</TopBar><main id="main" tabIndex={-1} className="page" style={wide ? { maxWidth: 1280 } : undefined}>{children}</main></>;
+  return <><a className="skip btn" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the page</a><TopBar back={back} title={title}>{bar}</TopBar><main id="main" tabIndex={-1} className="page" style={wide ? { maxWidth: 1280 } : undefined}>{children}<WhyBar /></main></>;
 }
 export function Speak({ text }: { text: string }) {
   if (!canSpeak()) return null;

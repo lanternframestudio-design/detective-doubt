@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fillCode } from '../engine/claim';
 import type { ProgramResult } from '../engine/minilang';
 import { inSandbox } from '../engine/sandbox';
+import { Btn } from '../ui/bits';
 import { C, Stage, V, type ToolProps } from './kit';
 
 /** Shows the program. After RUN you can walk through it line by line. The program runs in the sandbox worker. */
@@ -24,7 +25,7 @@ export default function CodeStepper(p: ToolProps) {
       <ol className="code" aria-label="Program">{lines.map((l, i) => <li key={i} className={now?.line === i + 1 ? 'here' : undefined} aria-current={now?.line === i + 1 ? 'step' : undefined}><code>{l || ' '}</code></li>)}</ol>
       {trace && now ? (
         <div className="code-side">
-          <div className="row"><button className="btn small" onClick={() => setAt(Math.max(0, at - 1))} disabled={at === 0}>Back</button><button className="btn small" onClick={() => setAt(Math.min(trace.trace.length - 1, at + 1))} disabled={at === trace.trace.length - 1}>Next step</button><button className="btn small" onClick={() => setAt(trace.trace.length - 1)}>To the end</button></div>
+          <div className="row"><Btn className="btn small" onClick={() => setAt(Math.max(0, at - 1))} why={at === 0 && 'This is the first step.'}>Back</Btn><Btn className="btn small" onClick={() => setAt(Math.min(trace.trace.length - 1, at + 1))} why={at === trace.trace.length - 1 && 'This is the last step.'}>Next step</Btn><button className="btn small" onClick={() => setAt(trace.trace.length - 1)}>To the end</button></div>
           <p aria-live="polite">Step {at + 1} of {trace.trace.length}, line {now.line}</p>
           <table><thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead><tbody>{Object.entries(now.vars).map(([k, x]) => <tr key={k}><td>{k}</td><td>{x}</td></tr>)}</tbody></table>
           {at === trace.trace.length - 1 && <p><strong>Answer: {String(trace.result)}</strong></p>}

@@ -6,7 +6,7 @@ import { levelOf, merge, readTranscripts, summarise, type Level } from '../engin
 import type { Transcript } from '../engine/transcript';
 import type { Claim } from '../engine/types';
 import { BAND_INFO, useProgress } from '../store/progress';
-import { Page, Stars } from '../ui/bits';
+import { Btn, Page, Stars } from '../ui/bits';
 import { Tool } from './case/ToolPanel';
 import { useBand } from './useBand';
 
@@ -32,7 +32,7 @@ function Replay({ t }: { t: Transcript }) {
   return (
     <div className="card stack" data-testid="replay"><h3>{t.student}: {t.caseTitle}</h3><p><Stars n={t.result.stars} /> {some(t.result.runs, 'test')}, par {t.result.par}, {some(t.hints.length, 'hint')}, {t.result.seconds} seconds.</p>
       {!run ? <p>This student ran no tests.</p> : <>
-        <div className="row no-print"><button className="btn small" disabled={at === 0} onClick={() => setAt(at - 1)}>Back</button><button className="btn small" disabled={at >= t.runs.length - 1} onClick={() => setAt(at + 1)}>Next test</button><span aria-live="polite"><strong>Test {at + 1} of {t.runs.length}</strong>, at {run.t} seconds</span></div>
+        <div className="row no-print"><Btn className="btn small" why={at === 0 && 'This is the first test.'} onClick={() => setAt(at - 1)}>Back</Btn><Btn className="btn small" why={at >= t.runs.length - 1 && 'This is the last test.'} onClick={() => setAt(at + 1)}>Next test</Btn><span aria-live="polite"><strong>Test {at + 1} of {t.runs.length}</strong>, at {run.t} seconds</span></div>
         <p>Person {run.suspect + 1} said: “{who!.say}” <span className="chip">{who!.kind === 'liar' ? 'wrong claim' : 'true claim'}</span></p>
         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' }}>
           {claim && !claim.code && fits(claim, who!.params, run.vars) ? <div style={{ border: '2px solid var(--line)', borderRadius: 12, overflow: 'hidden' }}><Tool claim={claim} params={who!.params} vars={run.vars} out={{ p: 0, r: 0, same: run.same, pT: run.says, rT: run.real }} mini /></div> : <p className="muted">Setup: {Object.entries(run.vars).map(([k, v]) => `${k} = ${v}`).join(', ')}</p>}

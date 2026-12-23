@@ -1,5 +1,6 @@
 /** The case as a pure state machine. Screens send events, this decides what they do. */
-import { setupKey, varied, runClaim, type Outcome, type Params } from './claim';
+import { allowed, setupKey, runClaim, scopeOf, varied, type Outcome, type Params } from './claim';
+import { fill } from './expr';
 import type { Val } from './expr';
 import type { Claim, Vars } from './types';
 
@@ -39,8 +40,8 @@ export type CaseEvent =
 
 export const HEARTS = 3;
 export const REFILL_SIZE = 3;
-/** Runs needed on each suspect before "everyone is honest" can be filed. */
-export const HONEST_RUNS = 2;
+export const REPEAT = 'You already tried those numbers. Pick new ones.';
+export const NO_TESTS = 'No tests left. You can still read your board and accuse.';
 
 export function newCase(suspects: Suspect[], budget: number, par: number): CaseState {
   const liar = suspects.findIndex((s) => s.claim.kind === 'liar');
@@ -53,20 +54,32 @@ export const runsOn = (s: CaseState, i: number) => s.notes.filter((n) => n.suspe
 export const proofOn = (s: CaseState, i: number) => s.notes.find((n) => n.suspect === i && !n.same);
 export const isRepeat = (s: CaseState, i: number, vars: Vars) => s.notes.some((n) => n.suspect === i && n.key === setupKey(vars));
 
-export type AccuseCheck = { ok: true } | { ok: false; why: string };
-export function canAccuse(s: CaseState, i: number): AccuseCheck {
-  if (!runsOn(s, i).length) return { ok: false, why: 'Run at least one test on this person first.' };
+export type Check = { ok: true } | { ok: false; why: string };
+/**
+ * Any suspect can be tested at any time, in any order. What was run on the others never matters.
+ * Only an empty budget, a setup already run on this same suspect, or an impossible setup stops a run. None of them costs a test.
+ */
+export function canRun(s: CaseState, i: number, vars: Vars): Check {
+  const who = s.suspects[i];
+  if (!who) return { ok: false, why: 'Pick a person first.' };
+  if (s.budget <= 0) return { ok: false, why: NO_TESTS };
+  if (isRepeat(s, i, vars)) return { ok: false, why: REPEAT };
+  if (!allowed(who.claim, scopeOf(who.claim, who.params, vars))) return { ok: false, why: fill(who.claim.whenT ?? 'Change the setup first.', who.params) };
   return { ok: true };
 }
-export function canClearAll(s: CaseState): AccuseCheck {
+/** One test on a person is enough to accuse them. */
+export function canAccuse(s: CaseState, i: number): Check {
+  if (!runsOn(s, i).length) return { ok: false, why: 'Run one test on this person first.' };
+  return { ok: true };
+}
+/** "Everyone is honest" speaks about every person, so it needs one test on each, just like accusing. */
+export function canClearAll(s: CaseState): Check {
   if (s.notes.some((n) => !n.same)) return { ok: false, why: 'One of your notes has a LIE! stamp. So someone is wrong.' };
-  for (const [i, x] of s.suspects.entries()) {
-    const runs = runsOn(s, i);
-    if (runs.length < HONEST_RUNS) return { ok: false, why: `Test every person at least ${HONEST_RUNS} times first.` };
-    if (!varied(x.claim, runs.map((n) => n.vars))) return { ok: false, why: 'Your tests are too alike. Try very different setups.' };
-  }
+  if (s.suspects.some((_, i) => !runsOn(s, i).length)) return { ok: false, why: 'To say this, run one test on each person first. You do not need this to accuse someone.' };
   return { ok: true };
 }
+/** True when every person had different kinds of tests. This is advice only and never blocks. */
+export const testedWell = (s: CaseState) => s.suspects.every((x, i) => varied(x.claim, runsOn(s, i).map((n) => n.vars)));
 
 export function step(s: CaseState, e: CaseEvent, t = 0): CaseState {
   const next = (patch: Partial<CaseState>, extra: Record<string, unknown> = {}): CaseState => ({
@@ -81,8 +94,8 @@ export function step(s: CaseState, e: CaseEvent, t = 0): CaseState {
     case 'RUN': {
       const who = s.suspects[e.suspect];
       if (s.phase !== 'lab' || !who) return s;
-      if (isRepeat(s, e.suspect, e.vars)) return no('You already ran this setup. It is free to change it.');
-      if (s.budget <= 0) return no('No tests left. Accuse now, or ask Hoot for more.');
+      const check = canRun(s, e.suspect, e.vars);
+      if (!check.ok) return no(check.why);
       const o = e.outcome ?? runClaim(who.claim, who.params, e.vars);
       const note: Note = { suspect: e.suspect, vars: e.vars, key: setupKey(e.vars), same: o.same, p: o.p, r: o.r, pT: o.pT, rT: o.rT };
       return next({ notes: [...s.notes, note], budget: s.budget - 1 }, { outcome: undefined, same: o.same, says: o.pT, real: o.rT });
