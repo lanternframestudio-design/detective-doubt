@@ -17,7 +17,8 @@
     "content:validate": "vite-node scripts/validate-content.ts",
     "size": "node scripts/check-size.mjs",
     "check": "sh scripts/check.sh",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:all": "ALL_CASES=1 playwright test e2e/cases.spec.ts"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",

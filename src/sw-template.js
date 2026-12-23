@@ -14,5 +14,5 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   const wanted = e.request.mode === 'navigate' ? './' : e.request;
-  e.respondWith(caches.match(wanted, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.match(wanted, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(e.request)));
 });

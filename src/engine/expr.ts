@@ -148,7 +148,7 @@ export function fmt(v: unknown): string {
   if (Array.isArray(v)) return v.map(fmt).join(', ');
   return String(v);
 }
-const ONE = /(?<![\d.,/\u2212])\b1 (squares|rows|parts|painters|steps|heads|flips|lots|tiles|apples|pens|buns|years|coins|ways|days|rolls|items|cups|people|groups|cubes|layers|copies|counters|pieces)\b/g;
+const ONE = /(?<![\d.,/\u2212])\b1 (squares|rows|parts|painters|steps|heads|flips|lots|tiles|apples|pens|buns|years|coins|ways|days|rolls|items|cups|people|groups|cubes|layers|copies|counters|pieces|factors|hours|quarters)\b/g;
 const single = (w: string) => ({ people: 'person', copies: 'copy' })[w] ?? w.slice(0, -1);
 /** Fills {expression} holes in a sentence, and says "1 row" instead of "1 rows". */
 export const fill = (template: string, scope: Scope): string => {

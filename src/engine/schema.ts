@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { BANDS, TOOLS } from './types';
 
+// zod can build faster checks with new Function. We never allow that, here or in the page policy.
+z.config({ jitless: true });
+
 const text = z.string().min(3);
 const label = z.string().min(1);
 const num = z.number().finite();

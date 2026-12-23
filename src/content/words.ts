@@ -22,6 +22,7 @@ export const WORDS: [find: RegExp, word: string, means: string][] = [
   [/\bmultipliers?\b/i, 'multiplier', 'the number you times by'],
   [/\baverage\b/i, 'average', 'share the total out equally'],
   [/\bcentre\b/i, 'centre', 'the exact middle of a circle'],
+  [/\bfactors?\b/i, 'factor', 'a number that divides another one with none left over'],
   [/\brhombus\b/i, 'rhombus', 'a shape with 4 equal sides that may lean over'],
   [/\bsquare corners?\b/i, 'square corner', 'a corner like the corner of a page, 90 degrees'],
   [/\bfold lines?\b/i, 'fold line', 'a line where you can fold so both halves match'],

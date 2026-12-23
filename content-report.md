@@ -7,7 +7,7 @@ Result: **all checks passed**
 | Band | Liars | Honest twins | Cases | Boss cases | No-liar bosses | Hidden lies | Liars per tier 1 to 5 | Setups tested |
 |---|---|---|---|---|---|---|---|---|
 | Grade 3-4 | 22 | 44 | 20 | 4 | 2 | 5 | 5 / 5 / 4 / 4 / 4 | 89,905 |
-| Grade 5-6 | 22 | 44 | 20 | 4 | 2 | 3 | 4 / 5 / 5 / 4 / 4 | 15,331 |
+| Grade 5-6 | 27 | 54 | 25 | 4 | 2 | 3 | 5 / 6 / 7 / 5 / 4 | 16,508 |
 | Grade 7-8 | 31 | 62 | 29 | 4 | 2 | 3 | 5 / 7 / 7 / 7 / 5 | 16,884 |
 | Grade 9-10 | 25 | 50 | 23 | 4 | 2 | 3 | 5 / 6 / 5 / 5 / 4 | 14,523 |
 
@@ -26,7 +26,7 @@ Result: **all checks passed**
 |---|---|
 | AreaGrid | 27 |
 | NumberLine | 21 |
-| FractionBars | 9 |
+| FractionBars | 12 |
 | FractionPies | 3 |
 | BaseTenBlocks | 6 |
 | DecimalGrid | 6 |
@@ -40,11 +40,11 @@ Result: **all checks passed**
 | CoordinateGrid | 9 |
 | FunctionGraph | 33 |
 | ChanceLab | 18 |
-| DataPlot | 15 |
-| RatioTable | 12 |
-| PercentBar | 6 |
+| DataPlot | 18 |
+| RatioTable | 15 |
+| PercentBar | 9 |
 | GrowthChart | 9 |
-| Clock | 3 |
+| Clock | 6 |
 | Ruler | 3 |
 | VoxelBox | 3 |
 | CodeStepper | 12 |
@@ -105,6 +105,11 @@ Result: **all checks passed**
 | g56-20 | 5 | ChanceLab | Half the class are girls. Half of the girls wear glasses. So half the class are girls with glasses. | 90% | 1. 10% girls, 10% of them with glasses: says “10% of the class are girls with glasses”, real “1% of the class are girls with glasses”<br>2. 10% girls, 20% of them with glasses: says “20% of the class are girls with glasses”, real “2% of the class are girls with glasses”<br>3. 10% girls, 30% of them with glasses: says “30% of the class are girls with glasses”, real “3% of the class are girls with glasses” | 10 of 10 |
 | g56-21 | 4 | AreaGrid | 5 squared means 5 × 2. The small 2 tells you to double. | 85% | 1. 1 squared: says “1 squared = 2”, real “1 row of 1 = 1”<br>2. 3 squared: says “3 squared = 6”, real “3 rows of 3 = 9”<br>3. 4 squared: says “4 squared = 8”, real “4 rows of 4 = 16” | 10 of 10 |
 | g56-22 | 5 | GeometryLab | Every rectangle has 4 fold lines, like a square. | 88% | 1. A 1 by 2 rectangle: says “It has 4 fold lines”, real “It has 2 fold lines”<br>2. A 1 by 3 rectangle: says “It has 4 fold lines”, real “It has 2 fold lines”<br>3. A 1 by 4 rectangle: says “It has 4 fold lines”, real “It has 2 fold lines” | 11 of 11 |
+| g56-23 | 2 | FractionBars | Times two fractions and the answer is bigger. So 1/2 × 1/3 is bigger than 1/2. | 100% | 1. 1/2 × 1/2: says “The answer is bigger than 1/2”, real “The answer is 1/4. That is smaller than 1/2”<br>2. 1/2 × 1/3: says “The answer is bigger than 1/2”, real “The answer is 1/6. That is smaller than 1/2”<br>3. 1/2 × 1/4: says “The answer is bigger than 1/2”, real “The answer is 1/8. That is smaller than 1/2” | 10 of 10 |
+| g56-24 | 3 | RatioTable | A bigger number always has more factors. | 44% | 1. 2 and 3: says “3 has more factors than 2”, real “2 has 2 factors. 3 has 2”<br>2. 2 and 5: says “5 has more factors than 2”, real “2 has 2 factors. 5 has 2”<br>3. 2 and 7: says “7 has more factors than 2”, real “2 has 2 factors. 7 has 2” | 9 of 9 |
+| g56-25 | 1 | PercentBar | The price goes up by 10%. So it goes up by $10. | 95% | 1. A price of $20 goes up by 10%: says “The new price is $30”, real “The new price is $22”<br>2. A price of $40 goes up by 10%: says “The new price is $50”, real “The new price is $44”<br>3. A price of $60 goes up by 10%: says “The new price is $70”, real “The new price is $66” | 3 of 3 |
+| g56-26 | 4 | DataPlot | One more score of 0 is nothing. So it does not change the mean. | 99% | 1. Scores 0, 1 and 0: says “The mean stays 0.5”, real “The mean is 0.33”<br>2. Scores 0, 2 and 0: says “The mean stays 1”, real “The mean is 0.67”<br>3. Scores 0, 3 and 0: says “The mean stays 1.5”, real “The mean is 1” | 3 of 3 |
+| g56-27 | 3 | Clock | 1 hour 30 minutes is 1.3 hours. | 92% | 1. 0 h 5 min: says “That is 0.05 hours”, real “That is 0.08 hours”<br>2. 0 h 10 min: says “That is 0.1 hours”, real “That is 0.17 hours”<br>3. 0 h 15 min: says “That is 0.15 hours”, real “That is 0.25 hours” | 3 of 3 |
 
 ## Grade 7-8: liars and what breaks them
 

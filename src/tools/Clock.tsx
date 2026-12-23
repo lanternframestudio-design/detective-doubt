@@ -3,7 +3,7 @@ import { C, Grip, seq, Stage, T, V, type ToolProps } from './kit';
 
 const clock = FN.clock as unknown as (m: number) => string;
 export default function Clock(p: ToolProps) {
-  const v = V.of(p), a = v.n('a'), b = v.n('b'), end = Object.keys(p.claim.vars).find((k) => k !== v.bind('a'));
+  const v = V.of(p), a = v.n('a'), b = v.n('b'), end = v.on('fixed') ? undefined : Object.keys(p.claim.vars).find((k) => k !== v.bind('a'));
   const face = (cx: number, m: number, title: string, name: string | undefined, base: number) => {
     const at = (turn: number, r: number) => [cx + r * Math.sin(turn * 2 * Math.PI), 100 - r * Math.cos(turn * 2 * Math.PI)] as const;
     const [hx, hy] = at(m / 720, 36), [mx, my] = at(m / 60, 58);
